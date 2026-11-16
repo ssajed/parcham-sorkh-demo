@@ -87,6 +87,7 @@ function initializeMap(kind){
   const status=document.getElementById(kind+'-coordinates');
   status.textContent='نقطه انتخاب شد؛ در حال دریافت نشانی…';
   const labelField=field(kind+'_origin_label')||field(kind+'_destination_label');
+  labelField.value='';
   window.clearTimeout(addressTimers[kind]);
   const requestId=++addressRequestIds[kind];
   addressTimers[kind]=window.setTimeout(async()=>{
