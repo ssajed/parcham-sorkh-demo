@@ -14,6 +14,7 @@ const normalize = value => value.trim().toLocaleLowerCase('fa');
 
 function applyFilters() {
     const query = normalize(search.value);
+    const selectedDate = date.value.trim() ? window.ParchamDateTime?.parseJalali(date.value) : '';
     let visible = 0;
     cards.forEach(card => {
         const matches = (!query || normalize(card.dataset.search).includes(query))
