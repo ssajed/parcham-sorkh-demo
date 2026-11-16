@@ -1,0 +1,152 @@
+name: Build shared-hosting package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/shared-hosting-package.yml'
+      - 'app/**'
+      - 'bootstrap/**'
+      - 'config/**'
+      - 'database/**'
+      - 'public/**'
+      - 'resources/**'
+      - 'routes/**'
+      - 'artisan'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build PHP 8.3 shared-hosting archive
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, bcmath, ctype, fileinfo, json, openssl, pdo, pdo_mysql, tokenizer, xml
+          coverage: none
+          tools: composer:v2
+
+      - name: Install production PHP dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble private application and public document root
+        run: |
+          set -euo pipefail
+          mkdir -p release/parcham_app release/public_html
+
+          rsync -a ./ release/parcham_app/ \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/public/' \
+            --exclude='/vendor/' \
+            --exclude='/node_modules/' \
+            --exclude='/tests/' \
+            --exclude='/docs/' \
+            --exclude='/.env' \
+            --exclude='/.env.*' \
+            --exclude='/auth.json' \
+            --exclude='/database/*.sqlite' \
+            --exclude='/storage/logs/*.log' \
+            --exclude='/storage/framework/cache/data/*' \
+            --exclude='/storage/framework/sessions/*' \
+            --exclude='/storage/framework/views/*'
+
+          cp -a vendor release/parcham_app/vendor
+          cp -a public/. release/public_html/
+
+          cat > release/public_html/index.php <<'PHP'
+          <?php
+
+          use Illuminate\\Foundation\\Application;
+          use Illuminate\\Http\\Request;
+
+          define('LARAVEL_START', microtime(true));
+
+          $applicationPath = dirname(__DIR__).'/parcham_app';
+
+          if (file_exists($maintenance = $applicationPath.'/storage/framework/maintenance.php')) {
+              require $maintenance;
+          }
+
+          require $applicationPath.'/vendor/autoload.php';
+
+          /** @var Application $app */
+          $app = require_once $applicationPath.'/bootstrap/app.php';
+
+          $app->handleRequest(Request::capture());
+          PHP
+
+          cat >> release/public_html/.htaccess <<'HTACCESS'
+
+          # Never expose hidden files or backup/database artifacts from the public root.
+          <FilesMatch "(^\\.|\\.(env|log|sql|bak|old|zip)$)">
+              Require all denied
+          </FilesMatch>
+          HTACCESS
+
+          cat > release/parcham_app/.htaccess <<'HTACCESS'
+          # Defense in depth: the Laravel application directory must never be web-accessible.
+          Require all denied
+          HTACCESS
+
+          cat > release/INSTALL-FA.txt <<'TXT'
+          بسته استقرار پرچم سرخ - PHP 8.3
+
+          این بسته شامل دو پوشه هم‌سطح است:
+            parcham_app/   کد خصوصی Laravel و vendor
+            public_html/   تنها ریشه عمومی وب‌سایت
+
+          1) ابتدا از فایل‌ها و دیتابیس فعلی هاست نسخه پشتیبان بگیرید.
+          2) محتویات ZIP را در پوشه دامنه، در سطحی که public_html قرار دارد، استخراج کنید.
+          3) مطمئن شوید parcham_app و public_html هم‌سطح هستند.
+          4) فقط public_html باید Document Root عمومی دامنه باشد.
+          5) فایل parcham_app/.env را جداگانه ایجاد کنید. این فایل عمداً در بسته نیست.
+          6) APP_ENV=production و APP_DEBUG=false قرار دهید و APP_URL را روی https://parchamesorkh.ir تنظیم کنید.
+          7) APP_KEY اختصاصی بسازید؛ هرگز کلید را در Git یا این بسته قرار ندهید.
+          8) اطلاعات MySQL را در .env خصوصی وارد کنید.
+          9) برای هاست اشتراکی، SESSION_DRIVER=file، CACHE_STORE=file و QUEUE_CONNECTION=sync گزینه‌های اولیه قابل بررسی هستند.
+          10) storage/ و bootstrap/cache/ باید برای کاربر PHP قابل نوشتن باشند.
+          11) Migration یا Seed را تا زمان تهیه نسخه پشتیبان و تعیین روش امن اجرای آن انجام ندهید.
+          12) هرگز migrate:fresh یا db:seed را روی دیتابیس عملیاتی اجرا نکنید.
+          13) پس از نصب، HTTPS، ورود و خروج، ثبت‌نام، نقش‌ها، درخواست‌ها و گزارش خطا را آزمایش کنید.
+
+          نکته: این بسته Composer و Node را روی هاست لازم ندارد. اجرای زمان‌بندی انقضای درخواست‌ها همچنان به Cron Job هاست یا راهکار امن جایگزین نیاز دارد.
+          TXT
+
+          printf 'Commit: %s\\nPHP target: 8.3\\n' "$GITHUB_SHA" > release/BUILD-INFO.txt
+          cd release
+          zip -qr parcham-sorkh-shared-hosting.zip parcham_app public_html INSTALL-FA.txt BUILD-INFO.txt
+          ls -lh parcham-sorkh-shared-hosting.zip
+
+      - name: Upload hosting archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcham-sorkh-shared-hosting-${{ github.sha }}
+          path: release/parcham-sorkh-shared-hosting.zip
+          if-no-files-found: error
+          retention-days: 14
