@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 final class OtpService
 {
-    private const CODE_LENGTH = 6;
     private const CODE_TTL_MINUTES = 5;
     private const MAX_ATTEMPTS = 5;
     private const MAX_SENDS_PER_WINDOW = 3;
@@ -109,9 +108,5 @@ final class OtpService
             $consume->execute(['id' => $record['id']]);
             return $consume->rowCount() === 1;
         });
-    }
-
-    private function __construct()
-    {
     }
 }
