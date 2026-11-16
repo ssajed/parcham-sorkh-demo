@@ -33,6 +33,9 @@ jobs:
       - name: Prepare environment
         run: cp .env.example .env
 
+      - name: Validate Composer configuration
+        run: composer validate --strict
+
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist
 
