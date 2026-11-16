@@ -54,3 +54,5 @@ require_once APP_ROOT . '/app/Core/Database.php';
 require_once APP_ROOT . '/app/Core/Csrf.php';
 require_once APP_ROOT . '/app/Core/Http.php';
 require_once APP_ROOT . '/app/Core/Auth.php';
+require_once APP_ROOT . '/app/Core/NationalCode.php';
+require_once APP_ROOT . '/app/Core/SmsGateway.php';
