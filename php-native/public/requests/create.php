@@ -13,7 +13,7 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 <link rel="stylesheet" href="../assets/css/request-create.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="../assets/js/fa-date-time.js" defer></script><script src="../assets/js/request-create.js" defer></script>
+<script src="../assets/js/fa-date-time.js" defer></script><script src="../assets/js/jalali-date-picker.js" defer></script><script src="../assets/js/request-create.js" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -47,7 +47,7 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 </div>
 <div class="field-grid detail-grid">
 <label class="field"><span>مقصد ثابت <b>*</b></span><select name="out_destination" required><option value="میدان شریعتی اردبیل">میدان شریعتی</option><option value="مصلا اردبیل">مصلا</option></select></label>
-<label class="field"><span>تاریخ حرکت <b>*</b></span><input name="out_date_display" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۸/۲۵" pattern="[۰-۹٠-٩0-9]{4}[/-][۰-۹٠-٩0-9]{1,2}[/-][۰-۹٠-٩0-9]{1,2}" data-jalali-date required><input name="out_date" type="hidden"></label>
+<label class="field"><span>تاریخ حرکت <b>*</b></span><div class="jalali-date-picker"><input name="out_date_display" type="text" placeholder="انتخاب از تقویم" data-jalali-date data-jalali-picker readonly required><button class="date-picker-trigger" type="button" data-calendar-trigger aria-label="باز کردن تقویم تاریخ رفت">▦</button></div><input name="out_date" type="hidden"></label>
 <label class="field"><span>ساعت حرکت <b>*</b></span><input name="out_time_display" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴:۳۰" maxlength="5" pattern="([۰-۹٠-٩0-9]{2}):([۰-۹٠-٩0-9]{2})" data-24-hour-time required><input name="out_time" type="hidden"></label>
 <label class="field"><span>تعداد افراد <b>*</b></span><select name="out_people" required><option value="1">۱ نفر (فقط من)</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
 </div>
@@ -56,7 +56,7 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 <div class="step-heading"><span class="step-icon">↙</span><div><h3>حرکت برگشت</h3><p>مبدأ ثابت را انتخاب کن و مقصد را روی نقشه مشخص کن.</p></div></div>
 <div class="field-grid detail-grid fixed-origin">
 <label class="field"><span>مبدأ ثابت <b>*</b></span><select name="back_origin" required><option value="میدان شریعتی اردبیل">میدان شریعتی</option><option value="مصلا اردبیل">مصلا</option></select></label>
-<label class="field"><span>تاریخ حرکت <b>*</b></span><input name="back_date_display" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۸/۲۵" pattern="[۰-۹٠-٩0-9]{4}[/-][۰-۹٠-٩0-9]{1,2}[/-][۰-۹٠-٩0-9]{1,2}" data-jalali-date><input name="back_date" type="hidden"></label>
+<label class="field"><span>تاریخ حرکت <b>*</b></span><div class="jalali-date-picker"><input name="back_date_display" type="text" placeholder="انتخاب از تقویم" data-jalali-date data-jalali-picker readonly><button class="date-picker-trigger" type="button" data-calendar-trigger aria-label="باز کردن تقویم تاریخ برگشت">▦</button></div><input name="back_date" type="hidden"></label>
 <label class="field"><span>ساعت حرکت <b>*</b></span><input name="back_time_display" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴:۳۰" maxlength="5" pattern="([۰-۹٠-٩0-9]{2}):([۰-۹٠-٩0-9]{2})" data-24-hour-time><input name="back_time" type="hidden"></label>
 <label class="field"><span>تعداد افراد <b>*</b></span><select name="back_people"><option value="1">۱ نفر (فقط من)</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
 </div>
