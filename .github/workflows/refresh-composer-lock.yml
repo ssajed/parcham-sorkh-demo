@@ -1,0 +1,74 @@
+name: Refresh Composer lock for PHP 8.3
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'composer.json'
+      - '.github/workflows/refresh-composer-lock.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-lock:
+    name: Resolve and test dependencies on PHP 8.3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, bcmath, ctype, fileinfo, json, openssl, pdo, pdo_sqlite, tokenizer, xml, dom, xmlwriter
+          coverage: none
+          tools: composer:v2
+
+      - name: Prepare test environment
+        run: cp .env.example .env
+
+      - name: Resolve Composer dependencies for PHP 8.3
+        run: |
+          composer update --with-all-dependencies --no-interaction --prefer-dist
+          composer validate --strict
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Run Laravel tests on PHP 8.3
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+        run: php artisan test
+
+      - name: Commit compatible lock file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.lock
+          if git diff --cached --quiet; then
+            echo "Composer lock file is already compatible."
+            exit 0
+          fi
+          git commit -m "Refresh Composer lock for PHP 8.3"
+          git push origin HEAD:main
