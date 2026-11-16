@@ -18,13 +18,17 @@ final class RegistrationService
      */
     public function register(array $input): int
     {
-        $mobile = MobileNumber::normalize($input['mobile'] ?? '');
-        $nationalCode = NationalCode::normalize($input['national_code'] ?? '');
-        $firstName = trim($input['first_name'] ?? '');
-        $lastName = trim($input['last_name'] ?? '');
-        $password = $input['password'] ?? '';
-        $verificationCode = $input['verification_code'] ?? '';
-        $roles = array_values(array_unique($input['roles'] ?? ['seeker']));
+        $mobile = MobileNumber::normalize($this->stringInput($input, 'mobile'));
+        $nationalCode = NationalCode::normalize($this->stringInput($input, 'national_code'));
+        $firstName = trim($this->stringInput($input, 'first_name'));
+        $lastName = trim($this->stringInput($input, 'last_name'));
+        $password = $this->stringInput($input, 'password');
+        $verificationCode = $this->stringInput($input, 'verification_code');
+        $requestedRoles = $input['roles'] ?? ['seeker'];
+        if (!is_array($requestedRoles)) {
+            throw new InvalidArgumentException('نوع حساب انتخاب‌شده معتبر نیست.');
+        }
+        $roles = array_values(array_unique(array_filter($requestedRoles, 'is_string')));
 
         if (!MobileNumber::isValid($mobile)) {
             throw new InvalidArgumentException('شماره موبایل معتبر نیست.');
@@ -110,6 +114,12 @@ final class RegistrationService
             }
             throw $exception;
         }
+    }
+
+    private function stringInput(array $input, string $key): string
+    {
+        $value = $input[$key] ?? '';
+        return is_string($value) ? $value : '';
     }
 
     private function isValidName(string $value): bool
