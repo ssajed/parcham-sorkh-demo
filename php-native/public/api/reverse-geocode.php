@@ -90,7 +90,9 @@ $label = implode('، ', array_slice($parts, 0, 4));
 if ($label === '') {
     $label = (string) $data['display_name'];
 }
-if (preg_match('/^.{0,120}/us', $label, $matches) === 1) {\n    $label = $matches[0];\n}
+if (preg_match('/^.{0,120}/us', $label, $matches) === 1) {
+    $label = $matches[0];
+}
 
 @file_put_contents($cacheFile, json_encode([
     'address' => $label,
