@@ -61,3 +61,4 @@ require_once APP_ROOT . '/app/Core/NationalCode.php';
 require_once APP_ROOT . '/app/Core/MobileNumber.php';
 require_once APP_ROOT . '/app/Core/SmsGateway.php';
 require_once APP_ROOT . '/app/Core/OtpService.php';
+require_once APP_ROOT . '/app/Core/RegistrationService.php';
