@@ -49,7 +49,7 @@ $sampleMovements = [
 <div class="route-display"><div class="route-point"><small>مبدأ</small><strong><?= e($movement['from_area']) ?></strong></div><div class="route-connector"><span></span><b>←</b></div><div class="route-point"><small>مقصد</small><strong><?= e($movement['to_area']) ?></strong></div></div>
 <div class="movement-facts"><span><b>◷</b><?= e($movement['date_label']) ?>، <?= e($movement['time']) ?></span><span><b>♙</b><?= e((string)$movement['people']) ?> نفر همراه‌جو</span><span><b>⌂</b>ظرفیت موردنیاز: <?= e((string)$movement['seats']) ?> صندلی</span></div>
 <?php if ($movement['note'] !== ''): ?><p class="movement-note"><?= e($movement['note']) ?></p><?php endif; ?>
-<div class="card-bottom"><span class="posted-time">ثبت درخواست: <?= e($movement['created']) ?></span><button type="button" class="interest-button" data-interest="<?= e($movement['id']) ?>">اعلام آمادگی <b>←</b></button></div>
+<div class="card-bottom"><span class="posted-time">ثبت درخواست: <?= e($movement['created']) ?></span><div class="card-actions"><a class="route-nav-link" href="geo:0,0?q=<?= rawurlencode($movement['from_area'] . '، اردبیل') ?>">مسیریابی تا مبدأ</a><button type="button" class="interest-button" data-interest="<?= e($movement['id']) ?>">اعلام آمادگی <b>←</b></button></div></div>
 </article>
 <?php endforeach; ?>
 </div>
