@@ -86,7 +86,8 @@ function initializeMap(kind){
   field(kind+'_lng').value=lng.toFixed(6);
   const status=document.getElementById(kind+'-coordinates');
   status.textContent='نقطه انتخاب شد؛ در حال دریافت نشانی…';
-  const labelField=field(kind+'_origin_label')||field(kind+'_destination_label');
+  const labelField=kind==='out'?field('out_origin_label'):field('back_destination_label');
+  if(!labelField){showToast('کادر نشانی این حرکت پیدا نشد؛ صفحه را تازه‌سازی کن.');return;}
   labelField.value='';
   window.clearTimeout(addressTimers[kind]);
   const requestId=++addressRequestIds[kind];
@@ -141,6 +142,12 @@ function validateCurrentStep(){
   const required=kind==='out'?['out_destination','out_date','out_time','out_people']:['back_origin','back_date','back_time','back_people'];
   for(const name of required){const input=field(name);if(!input.value.trim()||!input.checkValidity()){input.focus();showAlert('لطفاً اطلاعات زمان، تعداد افراد و نقطه ثابت حرکت '+(kind==='out'?'رفت':'برگشت')+' را کامل کن.');return false;}}
   if(!field(prefix+'_lat').value||!field(prefix+'_lng').value){document.getElementById(prefix+'-map').scrollIntoView({behavior:'smooth',block:'center'});showAlert('برای حرکت '+(kind==='out'?'رفت':'برگشت')+' یک نقطه روی نقشه انتخاب کن.');return false;}
+  const addressField=kind==='out'?field('out_origin_label'):field('back_destination_label');
+  if(!addressField.value.trim()){
+   addressField.focus();
+   showAlert('نشانی '+(kind==='out'?'مبدأ رفت':'مقصد برگشت')+' هنوز دریافت نشده است. چند لحظه صبر کن یا نشانی را دستی وارد کن.');
+   return false;
+  }
   const dateTime=new Date(value(prefix+'_date')+'T'+value(prefix+'_time'));
   if(Number.isNaN(dateTime.getTime())||dateTime<=new Date()){field(prefix+'_date').focus();showAlert('تاریخ و ساعت حرکت باید در آینده باشد.');return false;}
  }
