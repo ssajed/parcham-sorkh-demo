@@ -141,7 +141,11 @@ jobs:
 
           printf 'Commit: %s\nPHP target: 8.3\n' "$GITHUB_SHA" > release/BUILD-INFO.txt
           cd release
+          php -l public_html/index.php
+          test -f public_html/build/manifest.json
+          test -f parcham_app/vendor/autoload.php
           zip -qr parcham-sorkh-shared-hosting.zip parcham_app public_html INSTALL-FA.txt BUILD-INFO.txt
+          unzip -l parcham-sorkh-shared-hosting.zip
           ls -lh parcham-sorkh-shared-hosting.zip
 
       - name: Upload hosting archive
