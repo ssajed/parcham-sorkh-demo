@@ -12,3 +12,18 @@
 @media(max-width:850px){.main-layout{grid-template-columns:1fr;gap:24px;margin-top:30px}.intro{position:static;padding-top:0}.intro h1{font-size:31px;margin:12px 0 6px}.intro>p{max-width:620px;font-size:12px}.intro-points{flex-direction:row;flex-wrap:wrap;margin-top:13px;gap:10px 22px}}
 @media(max-width:560px){.topbar{height:66px;padding:0 17px}.topbar-side{gap:0}.secure-note{display:none}.back-link{font-size:10px}.main-layout{width:calc(100% - 28px);margin:24px auto 34px}.intro h1{font-size:27px}.form-card{padding:22px 17px 18px;border-radius:17px}.form-card-head h2{font-size:16px}.stepper{gap:6px;margin:24px 0}.step{gap:5px}.step>span{width:25px;height:25px;font-size:10px}.step small{font-size:9px}.journey-options{grid-template-columns:1fr}.journey-option{min-height:76px}.route-grid{grid-template-columns:1fr 1fr}.detail-grid{grid-template-columns:1fr 1fr}.detail-grid .field:last-child{grid-column:1/-1}.return-panel{padding:14px}.footer{gap:8px;flex-wrap:wrap;padding:17px;font-size:9px}}
 @media(max-width:370px){.route-grid,.detail-grid{grid-template-columns:1fr}.detail-grid .field:last-child{grid-column:auto}.step small{font-size:8px}.form-actions .button{padding:0 13px}}
+
+/* Ardabil route and map picker */
+.journey-options{grid-template-columns:1fr 1fr}
+.journey-option input{opacity:0;pointer-events:none}
+.journey-option:has(input:focus-visible){outline:3px solid #b8d9c1;outline-offset:3px}
+.movement-editor{padding:18px 0 22px;border-bottom:1px solid #edf1ed;margin-bottom:20px}
+.movement-editor[hidden]{display:none}
+.movement-editor+.movement-editor{padding-top:24px}
+.map-picker-block{display:grid;gap:10px;margin:8px 0 18px}
+.map-hint{font-size:10px;color:#78867d}
+.route-map{height:290px;width:100%;border:1px solid #dfe8e1;border-radius:13px;overflow:hidden;background:#eef3ef;z-index:0}
+.route-map .leaflet-control-attribution{font-size:9px}
+.selected-coordinates{font-size:10px;color:var(--green-800);background:#f1f7f2;border:1px solid #e2eee5;border-radius:8px;padding:9px 11px;min-height:35px}
+.fixed-origin{margin:0 0 18px}
+@media(max-width:560px){.journey-options{grid-template-columns:1fr}.route-map{height:250px}.movement-editor{padding-top:14px}}
