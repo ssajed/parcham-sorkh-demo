@@ -167,7 +167,7 @@ CREATE TABLE IF NOT EXISTS accompaniment_agreements (
     completed_at DATETIME NULL,
     cancelled_at DATETIME NULL,
     received_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-    amount_currency CHAR(3) NOT NULL DEFAULT 'IRR',
+    amount_currency CHAR(3) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
