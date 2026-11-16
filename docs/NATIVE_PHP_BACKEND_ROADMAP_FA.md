@@ -7,7 +7,9 @@
 - `app/bootstrap.php`: بارگذاری تنظیمات محلی، منطقه زمانی Asia/Tehran، نشست و هدرهای پایه.
 - `app/Core/Database.php`: اتصال تنبل PDO با prepared statements بومی.
 - `app/Core/Csrf.php`: توکن CSRF مبتنی بر نشست.
-- `app/Core/Auth.php`: primitives نشست ورود/خروج، بررسی نقش و وضعیت تأیید حساب.\n- `app/Core/NationalCode.php`: اعتبارسنجی کد ملی با رقم کنترل در سمت سرور.\n- `app/Core/SmsGateway.php`: قرارداد درگاه پیامک و driver توسعه غیرعملیاتی.
+- `app/Core/Auth.php`: primitives نشست ورود/خروج، بررسی نقش و وضعیت تأیید حساب.
+- `app/Core/NationalCode.php`: اعتبارسنجی کد ملی با رقم کنترل در سمت سرور.
+- `app/Core/SmsGateway.php`: قرارداد درگاه پیامک و driver توسعه غیرعملیاتی.
 - `app/Core/Http.php`: دریافت ورودی، پاسخ JSON و redirect.
 - `.env.example`: نام متغیرهای مورد نیاز؛ فایل واقعی `.env` نباید commit شود.
 
