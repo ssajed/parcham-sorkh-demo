@@ -34,3 +34,25 @@
 
 /* Reverse-geocoded address feedback */
 .selected-coordinates{line-height:1.9;overflow-wrap:anywhere;white-space:normal}
+
+
+/* Persian calendar date picker */
+.jalali-date-picker{position:relative;display:flex;align-items:center}
+.jalali-date-picker>input{padding-left:48px!important;cursor:pointer}
+.jalali-date-picker>input[readonly]{background:#fff}
+.date-picker-trigger{position:absolute;left:6px;top:6px;width:33px;height:33px;border:0;border-radius:8px;background:#edf4ef;color:var(--green-800);font-size:19px;cursor:pointer}
+.date-picker-trigger:hover,.date-picker-trigger:focus-visible{background:#dcebe1;outline:2px solid #a8cbb5;outline-offset:1px}
+.jalali-calendar{position:absolute;z-index:30;top:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 48px));padding:13px;background:#fff;border:1px solid #dfe9e2;border-radius:14px;box-shadow:0 16px 40px rgba(16,47,40,.16)}
+.jalali-calendar[hidden]{display:none}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--green-950);font-size:12px}
+.calendar-nav{width:30px;height:30px;border:0;border-radius:8px;background:#f0f5f1;color:var(--green-800);font-size:20px;cursor:pointer}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calendar-weekdays{margin-bottom:6px;color:#859189;font-size:9px}
+.calendar-days{grid-auto-rows:34px}
+.calendar-day{border:0;border-radius:8px;background:#f7f9f7;color:#34463b;font-size:11px;cursor:pointer}
+.calendar-day:hover:not(:disabled){background:#e3efe7;color:var(--green-950)}
+.calendar-day.selected{background:var(--green-800);color:#fff;font-weight:800}
+.calendar-day:disabled{background:transparent;color:#c7cfca;cursor:not-allowed}
+.calendar-empty{display:block}
+.calendar-foot{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:10px;border-top:1px solid #edf1ed;color:#8a968e;font-size:9px}
+.calendar-foot button{border:0;background:transparent;color:var(--green-800);font:inherit;font-weight:700;cursor:pointer}
