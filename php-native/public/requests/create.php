@@ -7,9 +7,13 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123c32"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml"><meta name="description" content="ثبت درخواست همراهی در پرچم سرخ">
+<meta name="theme-color" content="#123c32"><meta name="description" content="ثبت درخواست همراهی در اردبیل">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
 <title><?= e($pageTitle) ?> | پرچم سرخ</title>
-<link rel="stylesheet" href="../assets/css/request-create.css"><script src="../assets/js/request-create.js" defer></script>
+<link rel="stylesheet" href="../assets/css/request-create.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="../assets/js/request-create.js" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -18,48 +22,55 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 <div class="topbar-side"><span class="secure-note"><span class="secure-dot"></span> همراهی داوطلبانه</span><a class="back-link" href="./index.php">درخواست‌های من <span aria-hidden="true">←</span></a></div>
 </header>
 <main class="main-layout">
-<section class="intro"><div class="eyebrow"><span></span> همراه‌جو <b>/</b> درخواست جدید</div><h1>برای مسیرت، <em>همراه</em> پیدا کن.</h1><p>جزئیات مسیر و زمان را وارد کن. همراه‌یاران می‌توانند برای هر حرکت جداگانه اعلام آمادگی کنند.</p><div class="intro-points"><span><b>✓</b> بدون پرداخت اجباری</span><span><b>✓</b> اطلاعات تماس پس از توافق</span></div></section>
+<section class="intro"><div class="eyebrow"><span></span> همراه‌جو <b>/</b> درخواست جدید</div><h1>برای مسیرت، <em>همراه</em> پیدا کن.</h1><p>این نسخه آزمایشی فقط برای اردبیل طراحی شده است. مبدأ یا مقصد دلخواهت را روی نقشه انتخاب کن و نقطه ثابت دیگر را مشخص کن.</p><div class="intro-points"><span><b>✓</b> بدون پرداخت اجباری</span><span><b>✓</b> اطلاعات تماس پس از توافق</span></div></section>
 <section class="form-card" aria-labelledby="form-title">
-<div class="form-card-head"><div><span class="section-kicker">فرم درخواست همراهی</span><h2 id="form-title">جزئیات همراهی را مشخص کن</h2></div><span class="step-count" id="step-count">مرحله ۱ از ۳</span></div>
-<nav class="stepper" aria-label="مراحل ثبت درخواست"><div class="step active" data-step-indicator="1"><span>۱</span><small>نوع همراهی</small></div><div class="step-line"></div><div class="step" data-step-indicator="2"><span>۲</span><small>جزئیات مسیر</small></div><div class="step-line"></div><div class="step" data-step-indicator="3"><span>۳</span><small>بازبینی</small></div></nav>
+<div class="form-card-head"><div><span class="section-kicker">فرم درخواست همراهی</span><h2 id="form-title">نوع حرکت را انتخاب کن</h2></div><span class="step-count" id="step-count">مرحله ۱ از ۳</span></div>
+<nav class="stepper" aria-label="مراحل ثبت درخواست"><div class="step active" data-step-indicator="1"><span>۱</span><small>نوع حرکت</small></div><div class="step-line"></div><div class="step" data-step-indicator="2"><span>۲</span><small>مسیر و زمان</small></div><div class="step-line"></div><div class="step" data-step-indicator="3"><span>۳</span><small>بازبینی</small></div></nav>
 <form id="request-form" novalidate>
 <section class="form-step active" data-step="1">
-<div class="step-heading"><span class="step-icon">↗</span><div><h3>چه نوع همراهی نیاز داری؟</h3><p>اگر برگشت هم داری، اطلاعات آن را جداگانه ثبت می‌کنی.</p></div></div>
+<div class="step-heading"><span class="step-icon">↔</span><div><h3>کدام حرکت را نیاز داری؟</h3><p>می‌توانی رفت، برگشت یا هر دو را جداگانه انتخاب کنی.</p></div></div>
 <div class="journey-options">
-<label class="journey-option selected"><input type="radio" name="journey_type" value="one_way" checked><span class="option-icon">↗</span><span class="option-text"><strong>فقط رفت</strong><small>یک مسیر از مبدأ تا مقصد</small></span><span class="radio-mark"></span></label>
-<label class="journey-option"><input type="radio" name="journey_type" value="round_trip"><span class="option-icon round-icon">⇄</span><span class="option-text"><strong>رفت و برگشت</strong><small>دو حرکت مستقل با زمان‌بندی جدا</small></span><span class="radio-mark"></span></label>
+<label class="journey-option selected"><input type="checkbox" name="movement_types[]" value="out" checked><span class="option-icon">↗</span><span class="option-text"><strong>رفت</strong><small>مبدأ روی نقشه، مقصد ثابت</small></span><span class="radio-mark"></span></label>
+<label class="journey-option"><input type="checkbox" name="movement_types[]" value="back"><span class="option-icon round-icon">↙</span><span class="option-text"><strong>برگشت</strong><small>مبدأ ثابت، مقصد روی نقشه</small></span><span class="radio-mark"></span></label>
 </div>
-<div class="privacy-note"><span class="privacy-icon">⌑</span><p><strong>حریم خصوصی تو مهم است.</strong> نشانی دقیق و اطلاعات تماس پیش از توافق در اختیار دیگران قرار نمی‌گیرد.</p></div>
+<div class="privacy-note"><span class="privacy-icon">⌑</span><p><strong>حریم خصوصی تو مهم است.</strong> موقعیت دقیق فقط برای هماهنگی همان حرکت استفاده می‌شود و در این پیش‌نمایش چیزی در سرور ذخیره نمی‌شود.</p></div>
 </section>
 <section class="form-step" data-step="2">
-<div class="step-heading"><span class="step-icon">۱</span><div><h3>مسیر رفت</h3><p>اطلاعات حرکت رفت را وارد کن.</p></div></div>
-<div class="field-grid route-grid">
-<label class="field"><span>شهر مبدأ <b>*</b></span><input name="out_origin_city" type="text" autocomplete="address-level2" placeholder="مثلاً تهران" required maxlength="80"></label>
-<label class="field"><span>محدوده مبدأ <small>اختیاری</small></span><input name="out_origin_area" type="text" placeholder="مثلاً میدان آزادی" maxlength="120"></label>
-<label class="field"><span>شهر مقصد <b>*</b></span><input name="out_destination_city" type="text" placeholder="مثلاً کرج" required maxlength="80"></label>
-<label class="field"><span>محدوده مقصد <small>اختیاری</small></span><input name="out_destination_area" type="text" placeholder="مثلاً میدان شهدا" maxlength="120"></label>
+<div class="movement-editor" id="out-editor">
+<div class="step-heading"><span class="step-icon">↗</span><div><h3>حرکت رفت</h3><p>مبدأ را روی نقشه انتخاب کن و مقصد ثابت را مشخص کن.</p></div></div>
+<div class="map-picker-block">
+<label class="field"><span>مبدأ رفت <b>*</b></span><input name="out_origin_label" type="text" placeholder="مثلاً نام خیابان یا نشانه نزدیک" maxlength="120"></label>
+<div class="map-hint">برای تعیین نقطه دقیق، روی نقشه اردبیل لمس یا کلیک کن.</div>
+<div id="out-map" class="route-map" role="application" aria-label="انتخاب مبدأ حرکت رفت روی نقشه"></div>
+<input type="hidden" name="out_lat"><input type="hidden" name="out_lng">
+<div class="selected-coordinates" id="out-coordinates">هنوز نقطه‌ای انتخاب نشده است.</div>
 </div>
 <div class="field-grid detail-grid">
+<label class="field"><span>مقصد ثابت <b>*</b></span><select name="out_destination" required><option value="میدان شریعتی اردبیل">میدان شریعتی</option><option value="مصلا اردبیل">مصلا</option></select></label>
 <label class="field"><span>تاریخ حرکت <b>*</b></span><input name="out_date" type="date" required></label>
 <label class="field"><span>ساعت حرکت <b>*</b></span><input name="out_time" type="time" required></label>
 <label class="field"><span>تعداد افراد <b>*</b></span><select name="out_people" required><option value="1">۱ نفر (فقط من)</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
 </div>
-<div class="return-panel" id="return-panel" hidden>
-<div class="return-heading"><span class="return-symbol">⇄</span><div><h3>مسیر برگشت</h3><p>این حرکت مستقل است و می‌تواند همراه‌یار جداگانه داشته باشد.</p></div></div>
-<div class="field-grid route-grid">
-<label class="field"><span>شهر مبدأ برگشت <b>*</b></span><input name="back_origin_city" type="text" placeholder="شهر مبدأ برگشت" maxlength="80"></label>
-<label class="field"><span>محدوده مبدأ <small>اختیاری</small></span><input name="back_origin_area" type="text" placeholder="محدوده تقریبی" maxlength="120"></label>
-<label class="field"><span>شهر مقصد برگشت <b>*</b></span><input name="back_destination_city" type="text" placeholder="شهر مقصد برگشت" maxlength="80"></label>
-<label class="field"><span>محدوده مقصد <small>اختیاری</small></span><input name="back_destination_area" type="text" placeholder="محدوده تقریبی" maxlength="120"></label>
 </div>
-<div class="field-grid detail-grid">
-<label class="field"><span>تاریخ برگشت <b>*</b></span><input name="back_date" type="date"></label>
-<label class="field"><span>ساعت برگشت <b>*</b></span><input name="back_time" type="time"></label>
-<label class="field"><span>تعداد افراد برگشت <b>*</b></span><select name="back_people"><option value="1">۱ نفر</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
-</div></div>
+<div class="movement-editor" id="back-editor" hidden>
+<div class="step-heading"><span class="step-icon">↙</span><div><h3>حرکت برگشت</h3><p>مبدأ ثابت را انتخاب کن و مقصد را روی نقشه مشخص کن.</p></div></div>
+<div class="field-grid detail-grid fixed-origin">
+<label class="field"><span>مبدأ ثابت <b>*</b></span><select name="back_origin" required><option value="میدان شریعتی اردبیل">میدان شریعتی</option><option value="مصلا اردبیل">مصلا</option></select></label>
+<label class="field"><span>تاریخ حرکت <b>*</b></span><input name="back_date" type="date"></label>
+<label class="field"><span>ساعت حرکت <b>*</b></span><input name="back_time" type="time"></label>
+<label class="field"><span>تعداد افراد <b>*</b></span><select name="back_people"><option value="1">۱ نفر (فقط من)</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
+</div>
+<div class="map-picker-block">
+<label class="field"><span>مقصد برگشت <b>*</b></span><input name="back_destination_label" type="text" placeholder="مثلاً نام خیابان یا نشانه نزدیک" maxlength="120"></label>
+<div class="map-hint">روی نقشه اردبیل نقطه مقصد را انتخاب کن.</div>
+<div id="back-map" class="route-map" role="application" aria-label="انتخاب مقصد حرکت برگشت روی نقشه"></div>
+<input type="hidden" name="back_lat"><input type="hidden" name="back_lng">
+<div class="selected-coordinates" id="back-coordinates">هنوز نقطه‌ای انتخاب نشده است.</div>
+</div>
+</div>
 <label class="field notes-field"><span>توضیحات تکمیلی <small>اختیاری</small></span><textarea name="notes" rows="3" maxlength="500" placeholder="اگر نکته‌ای درباره همراهی وجود دارد، اینجا بنویس..."></textarea><small class="field-hint">لطفاً شماره تماس یا اطلاعات حساس را در این قسمت ننویس.</small></label>
 </section>
-<section class="form-step" data-step="3"><div class="step-heading"><span class="step-icon">✓</span><div><h3>یک بار همه‌چیز را مرور کن</h3><p>هر حرکت جداگانه بررسی و برای آن اعلام آمادگی دریافت می‌شود.</p></div></div><div id="review-content" class="review-content"></div><div class="privacy-note review-privacy"><span class="privacy-icon">⌑</span><p><strong>یادآوری:</strong> ثبت درخواست به معنی تضمین یافتن همراه‌یار نیست. اطلاعات تماس پس از توافق همان حرکت نمایش داده می‌شود.</p></div></section>
+<section class="form-step" data-step="3"><div class="step-heading"><span class="step-icon">✓</span><div><h3>یک بار همه‌چیز را مرور کن</h3><p>هر حرکت مستقل بررسی و برای آن اعلام آمادگی دریافت می‌شود.</p></div></div><div id="review-content" class="review-content"></div><div class="privacy-note review-privacy"><span class="privacy-icon">⌑</span><p><strong>یادآوری:</strong> ثبت درخواست به معنی تضمین یافتن همراه‌یار نیست. اطلاعات تماس پس از توافق همان حرکت نمایش داده می‌شود.</p></div></section>
 <div class="form-alert" id="form-alert" role="alert" aria-live="polite" hidden></div>
 <div class="form-actions"><button class="button button-quiet" type="button" id="previous-button" hidden>مرحله قبل</button><span class="action-spacer"></span><button class="button button-primary" type="button" id="next-button">ادامه <span>←</span></button><button class="button button-primary" type="submit" id="submit-button" hidden>ثبت درخواست همراهی <span>✓</span></button></div>
 </form>
