@@ -42,7 +42,7 @@ $sampleRequests = [
 <div class="page-shell">
 <header class="topbar">
 <a class="brand" href="./index.php" aria-label="پرچم سرخ"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-copy"><strong>پرچم سرخ</strong><small>با هم، هم‌مسیر می‌شویم</small></span></a>
-<div class="header-actions"><span class="role-chip"><span></span> همراه‌جو</span><a class="header-link" href="./create.php">درخواست جدید <b>＋</b></a></div>
+<div class="header-actions"><span class="role-chip"><span></span> همراه‌جو</span><a class="header-link" href="../helper/requests.php">نمای همراه‌یار <b>←</b></a><a class="header-link" href="./create.php">درخواست جدید <b>＋</b></a></div>
 </header>
 <main class="content">
 <div class="page-heading"><div><div class="eyebrow"><span></span> پنل همراه‌جو</div><h1>درخواست‌های من</h1><p>وضعیت هر حرکت را جداگانه پیگیری کن؛ رفت و برگشت می‌توانند توافق‌های مستقل داشته باشند.</p></div><a class="new-request" href="./create.php"><span>＋</span> ثبت درخواست همراهی</a></div>
