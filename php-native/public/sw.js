@@ -1,10 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'parcham-sorkh-static-v10';
+const CACHE_NAME = 'parcham-sorkh-static-v11';
 const STATIC_ASSETS = [
     './assets/css/request-create.css',
     './assets/css/requests-list.css',
     './assets/js/request-create.js',\n    './assets/js/fa-date-time.js',
+    './assets/js/jalali-date-picker.js',
     './assets/js/requests-list.js',
     './assets/css/helper-requests.css',
     './assets/js/helper-requests.js',
