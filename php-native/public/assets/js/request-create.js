@@ -20,6 +20,9 @@ const hasBack=()=>selected().includes('back');
 const maps={out:null,back:null};
 const markers={out:null,back:null};
 const mapCenter=[38.2498,48.2933];
+const addressCache=new Map();
+const addressTimers={out:null,back:null};
+const addressRequestIds={out:0,back:0};
 
 function showToast(message){toast.textContent=message;toast.classList.add('visible');window.clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>toast.classList.remove('visible'),4200)}
 function showAlert(message){alertBox.textContent=message;alertBox.hidden=false}
@@ -81,7 +84,32 @@ function initializeMap(kind){
   else markers[kind]=L.marker(event.latlng).addTo(map);
   field(kind+'_lat').value=lat.toFixed(6);
   field(kind+'_lng').value=lng.toFixed(6);
-  document.getElementById(kind+'-coordinates').textContent='نقطه انتخاب‌شده: '+lat.toFixed(5)+'، '+lng.toFixed(5);
+  const status=document.getElementById(kind+'-coordinates');
+  status.textContent='نقطه انتخاب شد؛ در حال دریافت نشانی…';
+  const labelField=field(kind+'_origin_label')||field(kind+'_destination_label');
+  window.clearTimeout(addressTimers[kind]);
+  const requestId=++addressRequestIds[kind];
+  addressTimers[kind]=window.setTimeout(async()=>{
+   try{
+    const key=lat.toFixed(5)+','+lng.toFixed(5);
+    let address=addressCache.get(key);
+    if(!address){
+     const response=await fetch('../api/reverse-geocode.php?lat='+encodeURIComponent(lat.toFixed(6))+'&lon='+encodeURIComponent(lng.toFixed(6)),{headers:{'Accept':'application/json'}});
+     if(!response.ok)throw new Error('Reverse geocoding failed');
+     const data=await response.json();
+     if(!data.address)throw new Error('Address not found');
+     address=data.address;
+     addressCache.set(key,address);
+    }
+    if(requestId!==addressRequestIds[kind])return;
+    labelField.value=address;
+    status.textContent='نشانی نقطه انتخاب‌شده: '+address;
+   }catch(error){
+    if(requestId!==addressRequestIds[kind])return;
+    status.textContent='نشانی خودکار دریافت نشد؛ مختصات: '+lat.toFixed(5)+'، '+lng.toFixed(5);
+    showToast('دریافت نشانی ممکن نشد؛ می‌توانی نشانی را دستی وارد کنی.');
+   }
+  },450);
  });
  maps[kind]=map;
 }
