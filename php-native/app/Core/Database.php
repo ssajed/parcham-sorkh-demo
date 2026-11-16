@@ -18,6 +18,7 @@ final class Database
         $user = app_env('DB_USERNAME');
         $password = app_env('DB_PASSWORD', '') ?? '';
         $charset = app_env('DB_CHARSET', 'utf8mb4') ?? 'utf8mb4';
+        $timezone = app_env('DB_TIMEZONE', '+03:30') ?? '+03:30';
 
         if ($name === null || !preg_match('/^[a-zA-Z0-9_]+$/', $name)) {
             throw new RuntimeException('Database name is missing or invalid.');
@@ -33,6 +34,9 @@ final class Database
         }
         if (!preg_match('/^[a-zA-Z0-9_]+$/', $charset)) {
             throw new RuntimeException('Database charset is invalid.');
+        }
+        if (!preg_match('/^[+-](?:0[0-9]|1[0-4]):[0-5][0-9]$/', $timezone)) {
+            throw new RuntimeException('Database timezone offset is invalid.');
         }
 
         $dsn = sprintf(
@@ -50,6 +54,7 @@ final class Database
             PDO::ATTR_STRINGIFY_FETCHES => false,
             PDO::ATTR_PERSISTENT => false,
         ]);
+        self::$connection->exec("SET time_zone = " . self::$connection->quote($timezone));
 
         return self::$connection;
     }
