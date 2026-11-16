@@ -28,7 +28,12 @@ final class RegistrationService
         if (!is_array($requestedRoles)) {
             throw new InvalidArgumentException('نوع حساب انتخاب‌شده معتبر نیست.');
         }
-        $roles = array_values(array_unique(array_filter($requestedRoles, 'is_string')));
+        foreach ($requestedRoles as $requestedRole) {
+            if (!is_string($requestedRole)) {
+                throw new InvalidArgumentException('نوع حساب انتخاب‌شده معتبر نیست.');
+            }
+        }
+        $roles = array_values(array_unique($requestedRoles));
 
         if (!MobileNumber::isValid($mobile)) {
             throw new InvalidArgumentException('شماره موبایل معتبر نیست.');
