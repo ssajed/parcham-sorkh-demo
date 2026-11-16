@@ -11,20 +11,20 @@ $sampleRequests = [
     [
         'code' => 'PS-1405-0182', 'created' => '۱۴۰۵/۰۸/۲۲', 'type' => 'رفت و برگشت',
         'movements' => [
-            ['direction' => 'رفت', 'from' => 'تهران، میدان آزادی', 'to' => 'کرج، میدان شهدا', 'date' => '۱۴۰۵/۰۸/۲۸', 'time' => '۰۸:۳۰', 'people' => '۲ نفر', 'status' => 'open', 'status_label' => 'در انتظار همراه‌یار', 'responses' => 2],
-            ['direction' => 'برگشت', 'from' => 'کرج، میدان شهدا', 'to' => 'تهران، میدان آزادی', 'date' => '۱۴۰۵/۰۸/۲۸', 'time' => '۱۸:۰۰', 'people' => '۲ نفر', 'status' => 'awaiting_confirmation', 'status_label' => 'دارای اعلام آمادگی', 'responses' => 1],
+            ['direction' => 'رفت', 'from' => 'محدوده شورابیل', 'to' => 'میدان شریعتی', 'date' => '۱۴۰۵/۰۸/۲۸', 'time' => '۰۸:۳۰', 'people' => '۲ نفر', 'status' => 'open', 'status_label' => 'در انتظار همراه‌یار', 'responses' => 2],
+            ['direction' => 'برگشت', 'from' => 'مصلا', 'to' => 'محدوده شورابیل', 'date' => '۱۴۰۵/۰۸/۲۸', 'time' => '۱۸:۰۰', 'people' => '۲ نفر', 'status' => 'awaiting_confirmation', 'status_label' => 'دارای اعلام آمادگی', 'responses' => 1],
         ],
     ],
     [
         'code' => 'PS-1405-0167', 'created' => '۱۴۰۵/۰۸/۱۹', 'type' => 'فقط رفت',
         'movements' => [
-            ['direction' => 'رفت', 'from' => 'تهران، ونک', 'to' => 'قزوین، مرکز شهر', 'date' => '۱۴۰۵/۰۸/۲۵', 'time' => '۰۷:۰۰', 'people' => '۱ نفر', 'status' => 'agreed', 'status_label' => 'توافق انجام شد', 'responses' => 1],
+            ['direction' => 'رفت', 'from' => 'خیابان دانشگاه', 'to' => 'مصلا', 'date' => '۱۴۰۵/۰۸/۲۵', 'time' => '۰۷:۰۰', 'people' => '۱ نفر', 'status' => 'agreed', 'status_label' => 'توافق انجام شد', 'responses' => 1],
         ],
     ],
     [
         'code' => 'PS-1405-0114', 'created' => '۱۴۰۵/۰۸/۱۰', 'type' => 'فقط رفت',
         'movements' => [
-            ['direction' => 'رفت', 'from' => 'کرج، گوهردشت', 'to' => 'تهران، انقلاب', 'date' => '۱۴۰۵/۰۸/۱۲', 'time' => '۰۹:۰۰', 'people' => '۳ نفر', 'status' => 'completed', 'status_label' => 'همراهی تکمیل شد', 'responses' => 2],
+            ['direction' => 'رفت', 'from' => 'شهرک کارشناسان', 'to' => 'میدان شریعتی', 'date' => '۱۴۰۵/۰۸/۱۲', 'time' => '۰۹:۰۰', 'people' => '۳ نفر', 'status' => 'completed', 'status_label' => 'همراهی تکمیل شد', 'responses' => 2],
         ],
     ],
 ];
@@ -45,7 +45,7 @@ $sampleRequests = [
 <div class="header-actions"><span class="role-chip"><span></span> همراه‌جو</span><a class="header-link" href="../helper/requests.php">نمای همراه‌یار <b>←</b></a><a class="header-link" href="./create.php">درخواست جدید <b>＋</b></a></div>
 </header>
 <main class="content">
-<div class="page-heading"><div><div class="eyebrow"><span></span> پنل همراه‌جو</div><h1>درخواست‌های من</h1><p>وضعیت هر حرکت را جداگانه پیگیری کن؛ رفت و برگشت می‌توانند توافق‌های مستقل داشته باشند.</p></div><a class="new-request" href="./create.php"><span>＋</span> ثبت درخواست همراهی</a></div>
+<div class="page-heading"><div><div class="eyebrow"><span></span> پنل همراه‌جو</div><h1>درخواست‌های من</h1><p>درخواست‌های همراهی داخل اردبیل را پیگیری کن؛ رفت و برگشت توافق‌های مستقل دارند.</p></div><a class="new-request" href="./create.php"><span>＋</span> ثبت درخواست همراهی</a></div>
 <section class="summary-grid" aria-label="خلاصه درخواست‌ها">
 <div class="summary-card"><span class="summary-icon total">▤</span><div><strong>۳</strong><small>کل درخواست‌ها</small></div></div>
 <div class="summary-card"><span class="summary-icon waiting">◷</span><div><strong>۱</strong><small>در انتظار همراه‌یار</small></div></div>
