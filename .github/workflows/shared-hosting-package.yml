@@ -79,6 +79,7 @@ jobs:
             ./ release/parcham_app/
 
           cp -a vendor release/parcham_app/vendor
+          cp deploy/shared-hosting.env.example release/parcham_app/.env.shared-hosting.example
           cp -a public/. release/public_html/
 
           cat > release/public_html/index.php <<'PHP'
@@ -127,9 +128,9 @@ jobs:
           2) محتویات ZIP را در پوشه دامنه، در سطحی که public_html قرار دارد، استخراج کنید.
           3) مطمئن شوید parcham_app و public_html هم‌سطح هستند.
           4) فقط public_html باید Document Root عمومی دامنه باشد.
-          5) فایل parcham_app/.env را جداگانه ایجاد کنید. این فایل عمداً در بسته نیست.
+          5) فایل parcham_app/.env.shared-hosting.example را به .env تغییر نام دهید و مقادیر خالی را تکمیل کنید. فایل .env واقعی عمداً در بسته نیست.
           6) APP_ENV=production و APP_DEBUG=false قرار دهید و APP_URL را روی https://parchamesorkh.ir تنظیم کنید.
-          7) APP_KEY اختصاصی بسازید؛ هرگز کلید را در Git یا این بسته قرار ندهید.
+          7) APP_KEY اختصاصی بسازید؛ هرگز کلید را در Git یا این بسته قرار ندهید. برای تولید کلید می‌توان از php artisan key:generate --show در محیط محلی استفاده کرد.
           8) اطلاعات MySQL را در .env خصوصی وارد کنید.
           9) برای هاست اشتراکی، SESSION_DRIVER=file، CACHE_STORE=file و QUEUE_CONNECTION=sync گزینه‌های اولیه قابل بررسی هستند.
           10) storage/ و bootstrap/cache/ باید برای کاربر PHP قابل نوشتن باشند.
