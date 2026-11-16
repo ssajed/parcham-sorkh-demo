@@ -13,6 +13,7 @@ if (is_file($envFile) && is_readable($envFile)) {
         [$key, $value] = explode('=', $line, 2);
         $key = trim($key);
         $value = trim(trim($value), "\"");
+
         if ($key !== '' && getenv($key) === false) {
             putenv($key . '=' . $value);
             $_ENV[$key] = $value;
@@ -31,6 +32,7 @@ date_default_timezone_set(app_env('APP_TIMEZONE', 'Asia/Tehran') ?? 'Asia/Tehran
 if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
     $secure = app_env('SESSION_SECURE', 'true') === 'true'
         || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
     session_name(app_env('SESSION_NAME', 'parcham_sorkh_session') ?? 'parcham_sorkh_session');
     session_set_cookie_params([
         'lifetime' => 0,
@@ -48,6 +50,7 @@ if (PHP_SAPI !== 'cli') {
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: DENY');
+    header('Cache-Control: no-store, private');
 }
 
 require_once APP_ROOT . '/app/Core/Database.php';
@@ -55,4 +58,6 @@ require_once APP_ROOT . '/app/Core/Csrf.php';
 require_once APP_ROOT . '/app/Core/Http.php';
 require_once APP_ROOT . '/app/Core/Auth.php';
 require_once APP_ROOT . '/app/Core/NationalCode.php';
+require_once APP_ROOT . '/app/Core/MobileNumber.php';
 require_once APP_ROOT . '/app/Core/SmsGateway.php';
+require_once APP_ROOT . '/app/Core/OtpService.php';
