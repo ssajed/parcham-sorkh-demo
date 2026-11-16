@@ -5,11 +5,11 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 
 /* Preview-only movement records. No database, user profile, or live request is queried. */
 $sampleMovements = [
-    ['id'=>'MV-0182-A','request'=>'PS-1405-0182','direction'=>'رفت','from_city'=>'اردبیل','from_area'=>'محدوده شورابیل','to_city'=>'اردبیل','to_area'=>'میدان شریعتی','date'=>'1405-08-28','date_label'=>'۲۸ آبان ۱۴۰۵','time'=>'۰۸:۳۰','people'=>2,'seats'=>3,'note'=>'مبدأ روی نقشه انتخاب شده است؛ مقصد میدان شریعتی است.','created'=>'۲ ساعت پیش','kind'=>'رفت و برگشت'],
+    ['id'=>'MV-0182-A','request'=>'PS-1405-0182','direction'=>'رفت','from_city'=>'اردبیل','from_area'=>'محدوده شورابیل','to_city'=>'اردبیل','to_area'=>'میدان شریعتی','date'=>'2026-11-19','date_label'=>'۲۸ آبان ۱۴۰۵','time'=>'۰۸:۳۰','people'=>2,'seats'=>3,'note'=>'مبدأ روی نقشه انتخاب شده است؛ مقصد میدان شریعتی است.','created'=>'۲ ساعت پیش','kind'=>'رفت و برگشت'],
     ['id'=>'MV-0182-B','request'=>'PS-1405-0182','direction'=>'برگشت','from_city'=>'اردبیل','from_area'=>'مصلا','to_city'=>'اردبیل','to_area'=>'محدوده شورابیل','date'=>'1405-08-28','date_label'=>'۲۸ آبان ۱۴۰۵','time'=>'۱۸:۰۰','people'=>2,'seats'=>2,'note'=>'مبدأ مصلا است و مقصد روی نقشه انتخاب شده است.','created'=>'۲ ساعت پیش','kind'=>'رفت و برگشت'],
-    ['id'=>'MV-0191-A','request'=>'PS-1405-0191','direction'=>'رفت','from_city'=>'اردبیل','from_area'=>'خیابان دانشگاه','to_city'=>'اردبیل','to_area'=>'مصلا','date'=>'1405-08-29','date_label'=>'۲۹ آبان ۱۴۰۵','time'=>'۰۷:۱۵','people'=>1,'seats'=>1,'note'=>'یک نفر همراه‌جو؛ زمان حرکت تا حدی قابل هماهنگی است.','created'=>'۴ ساعت پیش','kind'=>'فقط رفت'],
-    ['id'=>'MV-0196-A','request'=>'PS-1405-0196','direction'=>'رفت','from_city'=>'اردبیل','from_area'=>'شهرک کارشناسان','to_city'=>'اردبیل','to_area'=>'میدان شریعتی','date'=>'1405-08-30','date_label'=>'۳۰ آبان ۱۴۰۵','time'=>'۰۹:۰۰','people'=>3,'seats'=>3,'note'=>'سه نفر در این حرکت حضور دارند؛ لطفاً ظرفیت خودرو را در نظر بگیر.','created'=>'دیروز','kind'=>'فقط رفت'],
-    ['id'=>'MV-0203-A','request'=>'PS-1405-0203','direction'=>'برگشت','from_city'=>'اردبیل','from_area'=>'میدان شریعتی','to_city'=>'اردبیل','to_area'=>'محله عالی‌قاپو','date'=>'1405-09-01','date_label'=>'۱ آذر ۱۴۰۵','time'=>'۱۰:۳۰','people'=>2,'seats'=>2,'note'=>'مبدأ میدان شریعتی است؛ مقصد نقطه انتخاب‌شده روی نقشه است.','created'=>'دیروز','kind'=>'فقط برگشت'],
+    ['id'=>'MV-0191-A','request'=>'PS-1405-0191','direction'=>'رفت','from_city'=>'اردبیل','from_area'=>'خیابان دانشگاه','to_city'=>'اردبیل','to_area'=>'مصلا','date'=>'2026-11-20','date_label'=>'۲۹ آبان ۱۴۰۵','time'=>'۰۷:۱۵','people'=>1,'seats'=>1,'note'=>'یک نفر همراه‌جو؛ زمان حرکت تا حدی قابل هماهنگی است.','created'=>'۴ ساعت پیش','kind'=>'فقط رفت'],
+    ['id'=>'MV-0196-A','request'=>'PS-1405-0196','direction'=>'رفت','from_city'=>'اردبیل','from_area'=>'شهرک کارشناسان','to_city'=>'اردبیل','to_area'=>'میدان شریعتی','date'=>'2026-11-21','date_label'=>'۳۰ آبان ۱۴۰۵','time'=>'۰۹:۰۰','people'=>3,'seats'=>3,'note'=>'سه نفر در این حرکت حضور دارند؛ لطفاً ظرفیت خودرو را در نظر بگیر.','created'=>'دیروز','kind'=>'فقط رفت'],
+    ['id'=>'MV-0203-A','request'=>'PS-1405-0203','direction'=>'برگشت','from_city'=>'اردبیل','from_area'=>'میدان شریعتی','to_city'=>'اردبیل','to_area'=>'محله عالی‌قاپو','date'=>'2026-11-22','date_label'=>'۱ آذر ۱۴۰۵','time'=>'۱۰:۳۰','people'=>2,'seats'=>2,'note'=>'مبدأ میدان شریعتی است؛ مقصد نقطه انتخاب‌شده روی نقشه است.','created'=>'دیروز','kind'=>'فقط برگشت'],
 ];
 ?>
 <!doctype html>
@@ -19,7 +19,7 @@ $sampleMovements = [
 <meta name="theme-color" content="#123c32"><meta name="description" content="مشاهده درخواست‌های همراهی برای همراه‌یاران در پرچم سرخ">
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
 <title><?= e($pageTitle) ?> | پرچم سرخ</title>
-<link rel="stylesheet" href="../assets/css/helper-requests.css"><script src="../assets/js/helper-requests.js" defer></script>
+<link rel="stylesheet" href="../assets/css/helper-requests.css"><script src="../assets/js/fa-date-time.js" defer></script><script src="../assets/js/helper-requests.js" defer></script>
 </head>
 <body>
 <div class="page-shell">
@@ -37,7 +37,7 @@ $sampleMovements = [
 <div class="section-heading"><div><h2>حرکت‌های قابل همراهی</h2><p>برای پیدا کردن مسیر مناسب، از فیلترها استفاده کن.</p></div><span class="result-count" id="result-count"><?= count($sampleMovements) ?> حرکت</span></div>
 <div class="filter-panel">
 <label class="filter-field search-field"><span>جست‌وجوی مسیر</span><input id="route-search" type="search" placeholder="مثلاً شورابیل، خیابان دانشگاه یا مصلا" autocomplete="off"></label>
-<label class="filter-field"><span>تاریخ حرکت</span><input id="date-filter" type="date"></label>
+<label class="filter-field"><span>تاریخ حرکت</span><input id="date-filter" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۸/۲۵" aria-label="تاریخ شمسی به قالب سال/ماه/روز"></label>
 <label class="filter-field"><span>تعداد همراه‌جو</span><select id="people-filter"><option value="">همه تعدادها</option><option value="1">۱ نفر</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
 <label class="filter-field"><span>نوع حرکت</span><select id="direction-filter"><option value="">همه حرکت‌ها</option><option value="رفت">فقط رفت</option><option value="برگشت">فقط برگشت</option></select></label>
 <button class="reset-filters" id="reset-filters" type="button">پاک‌کردن فیلترها</button>
