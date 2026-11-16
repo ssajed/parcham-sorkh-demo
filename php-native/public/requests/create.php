@@ -40,7 +40,7 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 <div class="step-heading"><span class="step-icon">↗</span><div><h3>حرکت رفت</h3><p>مبدأ را روی نقشه انتخاب کن و مقصد ثابت را مشخص کن.</p></div></div>
 <div class="map-picker-block">
 <label class="field"><span>مبدأ رفت <b>*</b></span><input name="out_origin_label" type="text" placeholder="مثلاً نام خیابان یا نشانه نزدیک" maxlength="120"></label>
-<div class="map-hint">برای تعیین نقطه دقیق، روی نقشه اردبیل لمس یا کلیک کن.</div>
+<div class="map-hint">برای تعیین نقطه دقیق، روی نقشه اردبیل لمس یا کلیک کن؛ نشانی نزدیک به‌صورت خودکار در کادر بالا درج می‌شود. آدرس بر پایه داده‌های OpenStreetMap است و ممکن است پلاک دقیق ساختمان را مشخص نکند.</div>
 <div id="out-map" class="route-map" role="application" aria-label="انتخاب مبدأ حرکت رفت روی نقشه"></div>
 <input type="hidden" name="out_lat"><input type="hidden" name="out_lng">
 <div class="selected-coordinates" id="out-coordinates">هنوز نقطه‌ای انتخاب نشده است.</div>
@@ -62,7 +62,7 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 </div>
 <div class="map-picker-block">
 <label class="field"><span>مقصد برگشت <b>*</b></span><input name="back_destination_label" type="text" placeholder="مثلاً نام خیابان یا نشانه نزدیک" maxlength="120"></label>
-<div class="map-hint">روی نقشه اردبیل نقطه مقصد را انتخاب کن.</div>
+<div class="map-hint">روی نقشه اردبیل نقطه مقصد را انتخاب کن؛ نشانی نزدیک به‌صورت خودکار در کادر بالا درج می‌شود. آدرس بر پایه داده‌های OpenStreetMap است و ممکن است پلاک دقیق ساختمان را مشخص نکند.</div>
 <div id="back-map" class="route-map" role="application" aria-label="انتخاب مقصد حرکت برگشت روی نقشه"></div>
 <input type="hidden" name="back_lat"><input type="hidden" name="back_lng">
 <div class="selected-coordinates" id="back-coordinates">هنوز نقطه‌ای انتخاب نشده است.</div>
