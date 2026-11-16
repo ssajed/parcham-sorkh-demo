@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           mkdir -p release/parcham_app release/public_html
 
-          rsync -a ./ release/parcham_app/ \
+          rsync -a \
             --exclude='/.git/' \
             --exclude='/.github/' \
             --exclude='/public/' \
@@ -74,7 +74,8 @@ jobs:
             --exclude='/storage/logs/*.log' \
             --exclude='/storage/framework/cache/data/*' \
             --exclude='/storage/framework/sessions/*' \
-            --exclude='/storage/framework/views/*'
+            --exclude='/storage/framework/views/*' \
+            ./ release/parcham_app/
 
           cp -a vendor release/parcham_app/vendor
           cp -a public/. release/public_html/
@@ -82,8 +83,8 @@ jobs:
           cat > release/public_html/index.php <<'PHP'
           <?php
 
-          use Illuminate\\Foundation\\Application;
-          use Illuminate\\Http\\Request;
+          use Illuminate\Foundation\Application;
+          use Illuminate\Http\Request;
 
           define('LARAVEL_START', microtime(true));
 
@@ -104,7 +105,7 @@ jobs:
           cat >> release/public_html/.htaccess <<'HTACCESS'
 
           # Never expose hidden files or backup/database artifacts from the public root.
-          <FilesMatch "(^\\.|\\.(env|log|sql|bak|old|zip)$)">
+          <FilesMatch "(^\.|\.(env|log|sql|bak|old|zip)$)">
               Require all denied
           </FilesMatch>
           HTACCESS
@@ -138,7 +139,7 @@ jobs:
           نکته: این بسته Composer و Node را روی هاست لازم ندارد. اجرای زمان‌بندی انقضای درخواست‌ها همچنان به Cron Job هاست یا راهکار امن جایگزین نیاز دارد.
           TXT
 
-          printf 'Commit: %s\\nPHP target: 8.3\\n' "$GITHUB_SHA" > release/BUILD-INFO.txt
+          printf 'Commit: %s\nPHP target: 8.3\n' "$GITHUB_SHA" > release/BUILD-INFO.txt
           cd release
           zip -qr parcham-sorkh-shared-hosting.zip parcham_app public_html INSTALL-FA.txt BUILD-INFO.txt
           ls -lh parcham-sorkh-shared-hosting.zip
