@@ -62,6 +62,7 @@ jobs:
           rsync -a \
             --exclude='/.git/' \
             --exclude='/.github/' \
+            --exclude='/release/' \
             --exclude='/public/' \
             --exclude='/vendor/' \
             --exclude='/node_modules/' \
