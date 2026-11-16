@@ -148,13 +148,19 @@ function validateCurrentStep(){
    showAlert('نشانی '+(kind==='out'?'مبدأ رفت':'مقصد برگشت')+' هنوز دریافت نشده است. چند لحظه صبر کن یا نشانی را دستی وارد کن.');
    return false;
   }
-  const dateTime=new Date(value(prefix+'_date')+'T'+value(prefix+'_time'));
-  if(Number.isNaN(dateTime.getTime())||dateTime<=new Date()){field(prefix+'_date').focus();showAlert('تاریخ و ساعت حرکت باید در آینده باشد.');return false;}
+  const dateISO=window.ParchamDateTime?.parseJalali(value(prefix+'_date_display'));
+  const time24=window.ParchamDateTime?.parseTime(value(prefix+'_time_display'));
+  if(!dateISO){field(prefix+'_date_display').focus();showAlert('تاریخ را به شمسی و با قالب سال/ماه/روز وارد کن؛ نمونه: ۱۴۰۵/۰۸/۲۵.');return false;}
+  if(!time24){field(prefix+'_time_display').focus();showAlert('ساعت را با قالب ۲۴ ساعته وارد کن؛ نمونه: ۱۴:۳۰.');return false;}
+  field(prefix+'_date').value=dateISO;
+  field(prefix+'_time').value=time24;
+  const dateTime=new Date(dateISO+'T'+time24+':00+03:30');
+  if(Number.isNaN(dateTime.getTime())||dateTime<=new Date()){field(prefix+'_date_display').focus();showAlert('تاریخ و ساعت حرکت باید در آینده باشد.');return false;}
  }
  if(hasOut()&&hasBack()){
-  const out=new Date(value('out_date')+'T'+value('out_time'));
-  const back=new Date(value('back_date')+'T'+value('back_time'));
-  if(back<=out){field('back_date').focus();showAlert('زمان حرکت برگشت باید بعد از حرکت رفت باشد.');return false;}
+  const out=new Date(value('out_date')+'T'+value('out_time')+':00+03:30');
+  const back=new Date(value('back_date')+'T'+value('back_time')+':00+03:30');
+  if(back<=out){field('back_date_display').focus();showAlert('زمان حرکت برگشت باید بعد از حرکت رفت باشد.');return false;}
  }
  return true;
 }
