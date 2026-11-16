@@ -34,15 +34,46 @@ function syncMovements(){
  ['out_destination','out_date','out_time','out_people'].forEach(name=>field(name).required=hasOut());
  ['back_origin','back_date','back_time','back_people'].forEach(name=>field(name).required=hasBack());
 }
+function loadLeafletFallback(){
+ if(window.L)return Promise.resolve();
+ if(window.__leafletFallbackPromise)return window.__leafletFallbackPromise;
+ window.__leafletFallbackPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  script.onload=()=>window.L?resolve():reject(new Error('Leaflet unavailable'));
+  script.onerror=()=>reject(new Error('Leaflet CDN unavailable'));
+  document.head.appendChild(script);
+ });
+ return window.__leafletFallbackPromise;
+}
 function initializeMap(kind){
  if(maps[kind]){maps[kind].invalidateSize();return;}
  const element=document.getElementById(kind+'-map');
- if(!element||!window.L){element.textContent='بارگذاری نقشه ممکن نشد. اتصال اینترنت را بررسی و صفحه را دوباره باز کن.';return;}
+ if(!element)return;
+ if(!window.L){
+  element.innerHTML='<div class="map-load-error"><strong>کتابخانه نقشه بارگذاری نشد.</strong><span>در حال تلاش برای اتصال به منبع جایگزین…</span></div>';
+  loadLeafletFallback().then(()=>initializeMap(kind)).catch(()=>{
+   element.innerHTML='<div class="map-load-error"><strong>نقشه در دسترس نیست.</strong><span>اتصال اینترنت یا دسترسی به سرویس نقشه را بررسی کن.</span><button type="button" class="map-retry">تلاش دوباره</button></div>';
+   element.querySelector('.map-retry')?.addEventListener('click',()=>{element.innerHTML='';initializeMap(kind)});
+  });
+  return;
+ }
  const map=L.map(element,{scrollWheelZoom:false}).setView(mapCenter,13);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  maxZoom:19,
-  attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
- }).addTo(map);
+ const attribution='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+ let fallbackStarted=false;
+ const primary=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution});
+ primary.addTo(map);
+ let tileErrors=0;
+ primary.on('tileerror',()=>{
+  tileErrors++;
+  if(tileErrors>=3&&!fallbackStarted){
+   fallbackStarted=true;
+   const fallback=L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',{maxZoom:19,attribution});
+   fallback.addTo(map);
+   primary.setOpacity(0);
+   fallback.on('tileerror',()=>showToast('بارگذاری نقشه ممکن نیست؛ دسترسی اینترنت را بررسی کن.'));
+  }
+ });
  map.setMaxBounds([[38.13,48.13],[38.36,48.47]]);
  map.on('click',event=>{
   const {lat,lng}=event.latlng;
