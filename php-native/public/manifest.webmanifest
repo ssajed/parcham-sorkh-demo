@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "پرچم سرخ",
+  "short_name": "پرچم سرخ",
+  "description": "سامانه همراهی داوطلبانه",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./requests/create.php",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f7f5",
+  "theme_color": "#123c32",
+  "icons": [
+    {"src": "./assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
