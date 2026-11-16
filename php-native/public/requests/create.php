@@ -7,7 +7,7 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123c32"><meta name="description" content="ثبت درخواست همراهی در پرچم سرخ">
+<meta name="theme-color" content="#123c32"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml"><meta name="description" content="ثبت درخواست همراهی در پرچم سرخ">
 <title><?= e($pageTitle) ?> | پرچم سرخ</title>
 <link rel="stylesheet" href="../assets/css/request-create.css"><script src="../assets/js/request-create.js" defer></script>
 </head>
