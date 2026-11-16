@@ -1,0 +1,124 @@
+<?php
+declare(strict_types=1);
+
+final class RegistrationService
+{
+    private const ALLOWED_ROLES = ['seeker', 'helper'];
+
+    public function __construct(private readonly OtpService $otpService)
+    {
+    }
+
+    /**
+     * Create a pending account after successful mobile verification.
+     *
+     * Uploaded identity documents are intentionally not accepted or stored here.
+     *
+     * @param array{mobile:string,national_code:string,first_name:string,last_name:string,password:string,verification_code:string,roles?:array<int,string>} $input
+     */
+    public function register(array $input): int
+    {
+        $mobile = MobileNumber::normalize($input['mobile'] ?? '');
+        $nationalCode = NationalCode::normalize($input['national_code'] ?? '');
+        $firstName = trim($input['first_name'] ?? '');
+        $lastName = trim($input['last_name'] ?? '');
+        $password = $input['password'] ?? '';
+        $verificationCode = $input['verification_code'] ?? '';
+        $roles = array_values(array_unique($input['roles'] ?? ['seeker']));
+
+        if (!MobileNumber::isValid($mobile)) {
+            throw new InvalidArgumentException('شماره موبایل معتبر نیست.');
+        }
+        if (!NationalCode::isValid($nationalCode)) {
+            throw new InvalidArgumentException('کد ملی معتبر نیست.');
+        }
+        if (!$this->isValidName($firstName) || !$this->isValidName($lastName)) {
+            throw new InvalidArgumentException('نام و نام خانوادگی را به‌درستی وارد کن.');
+        }
+        if (!is_string($password) || strlen($password) < 10 || strlen($password) > 72) {
+            throw new InvalidArgumentException('رمز عبور باید حداقل ۱۰ و حداکثر ۷۲ بایت باشد.');
+        }
+        if (!is_string($verificationCode) || preg_match('/^[0-9۰-۹٠-٩]{6}$/u', $verificationCode) !== 1) {
+            throw new InvalidArgumentException('کد تأیید شش‌رقمی معتبر نیست.');
+        }
+        if ($roles === [] || array_diff($roles, self::ALLOWED_ROLES) !== []) {
+            throw new InvalidArgumentException('نوع حساب انتخاب‌شده معتبر نیست.');
+        }
+
+        $pdo = Database::connection();
+        $duplicate = $pdo->prepare(
+            'SELECT id FROM users WHERE mobile = :mobile OR national_code = :national_code LIMIT 1'
+        );
+        $duplicate->execute([
+            'mobile' => $mobile,
+            'national_code' => $nationalCode,
+        ]);
+        if ($duplicate->fetchColumn() !== false) {
+            throw new DomainException('برای این شماره موبایل یا کد ملی قبلاً حسابی ثبت شده است.');
+        }
+
+        if (!$this->otpService->verifyRegistrationCode($mobile, $verificationCode)) {
+            throw new DomainException('کد تأیید نادرست یا منقضی شده است.');
+        }
+
+        try {
+            return Database::transaction(static function (PDO $pdo) use (
+                $mobile,
+                $nationalCode,
+                $firstName,
+                $lastName,
+                $password,
+                $roles
+            ): int {
+                $insertUser = $pdo->prepare(
+                    "INSERT INTO users
+                        (mobile, national_code, first_name, last_name, password_hash,
+                         account_status, mobile_verified_at, created_at, updated_at)
+                     VALUES
+                        (:mobile, :national_code, :first_name, :last_name, :password_hash,
+                         'pending', NOW(), NOW(), NOW())"
+                );
+                $insertUser->execute([
+                    'mobile' => $mobile,
+                    'national_code' => $nationalCode,
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                ]);
+                $userId = (int) $pdo->lastInsertId();
+
+                $assignRole = $pdo->prepare(
+                    'INSERT INTO user_roles (user_id, role_id, assigned_at)
+                     SELECT :user_id, id, NOW() FROM roles WHERE role_key = :role_key'
+                );
+
+                foreach ($roles as $role) {
+                    $assignRole->execute([
+                        'user_id' => $userId,
+                        'role_key' => $role,
+                    ]);
+                    if ($assignRole->rowCount() !== 1) {
+                        throw new RuntimeException('نقش حساب در پایگاه داده تعریف نشده است.');
+                    }
+                }
+
+                return $userId;
+            });
+        } catch (PDOException $exception) {
+            if ($exception->getCode() === '23000') {
+                throw new DomainException('برای این شماره موبایل یا کد ملی قبلاً حسابی ثبت شده است.', 0, $exception);
+            }
+            throw $exception;
+        }
+    }
+
+    private function isValidName(string $value): bool
+    {
+        if ($value === '' || preg_match_all('/./us', $value, $matches) === false) {
+            return false;
+        }
+
+        $length = count($matches[0]);
+        return $length >= 2 && $length <= 80;
+    }
+}
