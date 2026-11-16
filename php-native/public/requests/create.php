@@ -14,8 +14,8 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
 <body>
 <div class="app-shell">
 <header class="topbar">
-<a class="brand" href="../../index.php" aria-label="پرچم سرخ"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-copy"><strong>پرچم سرخ</strong><small>با هم، هم‌مسیر می‌شویم</small></span></a>
-<div class="topbar-side"><span class="secure-note"><span class="secure-dot"></span> همراهی داوطلبانه</span><a class="back-link" href="../index.php">بازگشت به داشبورد <span aria-hidden="true">←</span></a></div>
+<a class="brand" href="./index.php" aria-label="پرچم سرخ"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-copy"><strong>پرچم سرخ</strong><small>با هم، هم‌مسیر می‌شویم</small></span></a>
+<div class="topbar-side"><span class="secure-note"><span class="secure-dot"></span> همراهی داوطلبانه</span><a class="back-link" href="./index.php">درخواست‌های من <span aria-hidden="true">←</span></a></div>
 </header>
 <main class="main-layout">
 <section class="intro"><div class="eyebrow"><span></span> همراه‌جو <b>/</b> درخواست جدید</div><h1>برای مسیرت، <em>همراه</em> پیدا کن.</h1><p>جزئیات مسیر و زمان را وارد کن. همراه‌یاران می‌توانند برای هر حرکت جداگانه اعلام آمادگی کنند.</p><div class="intro-points"><span><b>✓</b> بدون پرداخت اجباری</span><span><b>✓</b> اطلاعات تماس پس از توافق</span></div></section>
