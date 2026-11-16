@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'parcham-sorkh-static-v9';
+const CACHE_NAME = 'parcham-sorkh-static-v10';
 const STATIC_ASSETS = [
     './assets/css/request-create.css',
     './assets/css/requests-list.css',
