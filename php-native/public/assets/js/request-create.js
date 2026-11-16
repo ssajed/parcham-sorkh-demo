@@ -34,8 +34,8 @@ function syncMovements(){
  });
  document.getElementById('out-editor').hidden=!hasOut();
  document.getElementById('back-editor').hidden=!hasBack();
- ['out_destination','out_date','out_time','out_people'].forEach(name=>field(name).required=hasOut());
- ['back_origin','back_date','back_time','back_people'].forEach(name=>field(name).required=hasBack());
+ ['out_destination','out_date_display','out_time_display','out_people'].forEach(name=>field(name).required=hasOut());
+ ['back_origin','back_date_display','back_time_display','back_people'].forEach(name=>field(name).required=hasBack());
 }
 function loadLeafletFallback(){
  if(window.L)return Promise.resolve();
@@ -139,7 +139,7 @@ function validateCurrentStep(){
  if(currentStep!==2)return true;
  for(const kind of selected()){
   const prefix=kind==='out'?'out':'back';
-  const required=kind==='out'?['out_destination','out_date','out_time','out_people']:['back_origin','back_date','back_time','back_people'];
+  const required=kind==='out'?['out_destination','out_date_display','out_time_display','out_people']:['back_origin','back_date_display','back_time_display','back_people'];
   for(const name of required){const input=field(name);if(!input.value.trim()||!input.checkValidity()){input.focus();showAlert('لطفاً اطلاعات زمان، تعداد افراد و نقطه ثابت حرکت '+(kind==='out'?'رفت':'برگشت')+' را کامل کن.');return false;}}
   if(!field(prefix+'_lat').value||!field(prefix+'_lng').value){document.getElementById(prefix+'-map').scrollIntoView({behavior:'smooth',block:'center'});showAlert('برای حرکت '+(kind==='out'?'رفت':'برگشت')+' یک نقطه روی نقشه انتخاب کن.');return false;}
   const addressField=kind==='out'?field('out_origin_label'):field('back_destination_label');
@@ -160,7 +160,7 @@ function validateCurrentStep(){
 }
 function faDate(dateValue){
  if(!dateValue)return '—';
- return new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'long',day:'numeric'}).format(new Date(dateValue+'T12:00:00'));
+ return window.ParchamDateTime?.formatJalali(dateValue)||'—';
 }
 function escapeHtml(input){return String(input).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));}
 function routeCard(title,kind){
@@ -168,7 +168,7 @@ function routeCard(title,kind){
  const origin=isOut?(value('out_origin_label')||'نقطه انتخاب‌شده روی نقشه') : value('back_origin');
  const destination=isOut?value('out_destination'):(value('back_destination_label')||'نقطه انتخاب‌شده روی نقشه');
  const prefix=kind;
- return '<article class="review-card"><div class="review-card-head"><strong>'+title+'</strong><span>حرکت مستقل</span></div><div class="review-route"><div class="review-place"><small>مبدأ</small><strong>'+escapeHtml(origin)+'</strong></div><div class="review-arrow">←</div><div class="review-place"><small>مقصد</small><strong>'+escapeHtml(destination)+'</strong></div></div><div class="review-meta"><span>تاریخ: <b>'+faDate(value(prefix+'_date'))+'</b></span><span>ساعت: <b>'+escapeHtml(value(prefix+'_time'))+'</b></span><span>افراد: <b>'+escapeHtml(value(prefix+'_people'))+' نفر</b></span></div></article>';
+ return '<article class="review-card"><div class="review-card-head"><strong>'+title+'</strong><span>حرکت مستقل</span></div><div class="review-route"><div class="review-place"><small>مبدأ</small><strong>'+escapeHtml(origin)+'</strong></div><div class="review-arrow">←</div><div class="review-place"><small>مقصد</small><strong>'+escapeHtml(destination)+'</strong></div></div><div class="review-meta"><span>تاریخ: <b>'+faDate(value(prefix+'_date'))+'</b></span><span>ساعت: <b>'+escapeHtml(window.ParchamDateTime?.formatTime(value(prefix+'_time'))||value(prefix+'_time'))+'</b></span><span>افراد: <b>'+escapeHtml(value(prefix+'_people'))+' نفر</b></span></div></article>';
 }
 function renderReview(){
  let html='';
