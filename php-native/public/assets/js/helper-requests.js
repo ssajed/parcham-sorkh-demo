@@ -17,7 +17,7 @@ function applyFilters() {
     let visible = 0;
     cards.forEach(card => {
         const matches = (!query || normalize(card.dataset.search).includes(query))
-            && (!date.value || card.dataset.date === date.value)
+            && (!date.value.trim() || (selectedDate && card.dataset.date === selectedDate))
             && (!people.value || card.dataset.people === people.value)
             && (!direction.value || card.dataset.direction === direction.value);
         card.hidden = !matches;
