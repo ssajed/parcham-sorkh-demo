@@ -73,3 +73,20 @@
 .clock-separator{padding-bottom:12px;color:var(--green-800);font-size:22px;font-weight:800}
 .clock-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #edf1ed;color:#8a968e;font-size:9px}
 .clock-picker-footer button{border:0;border-radius:8px;background:var(--green-800);color:#fff;padding:9px 13px;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+
+
+/* Calendar-style popup with custom 24-hour choices */
+.clock-picker-panel{width:min(340px,calc(100vw - 40px));padding:13px}
+.clock-popup-columns{display:grid;grid-template-columns:1fr 1.35fr;gap:12px}
+.clock-popup-column{min-width:0}
+.clock-popup-column>strong{display:block;margin-bottom:8px;color:var(--green-950);font-size:11px;text-align:center}
+.clock-choice-grid{display:grid;gap:4px;max-height:190px;overflow-y:auto;padding:2px;overscroll-behavior:contain}
+.clock-hour-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.clock-minute-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.clock-choice{min-height:29px;border:0;border-radius:7px;background:#f7f9f7;color:#34463b;font-size:10px;cursor:pointer}
+.clock-choice:hover{background:#e3efe7;color:var(--green-950)}
+.clock-choice.selected{background:var(--green-800);color:#fff;font-weight:800}
+.clock-popup-preview{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:9px 11px;border-radius:9px;background:#f3f7f3;color:#7a887f;font-size:10px}
+.clock-popup-preview strong{color:var(--green-950);font-size:17px;letter-spacing:1px}
+.clock-picker-footer{margin-top:11px}
+@media(max-width:380px){.clock-picker-panel{right:auto;left:0}.clock-choice-grid{max-height:170px}}
