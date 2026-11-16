@@ -15,7 +15,10 @@ final class Http
             return '';
         }
         $value = trim($value);
-        if (preg_match_all('/./us', $value, $characters) === false) {\n            return '';\n        }\n        return implode('', array_slice($characters[0], 0, $maxLength));
+        if (preg_match_all('/./us', $value, $characters) === false) {
+            return '';
+        }
+        return implode('', array_slice($characters[0], 0, $maxLength));
     }
 
     public static function json(array $payload, int $status = 200): never
