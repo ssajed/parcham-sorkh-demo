@@ -56,7 +56,7 @@ final class RegistrationService
         }
 
         try {
-            return Database::transaction(function (PDO $pdo) use (
+            $userId = Database::transaction(function (PDO $pdo) use (
                 $mobile,
                 $nationalCode,
                 $firstName,
@@ -64,7 +64,7 @@ final class RegistrationService
                 $password,
                 $verificationCode,
                 $roles
-            ): int {
+            ): ?int {
                 $duplicate = $pdo->prepare(
                     'SELECT id FROM users WHERE mobile = :mobile OR national_code = :national_code LIMIT 1'
                 );
@@ -76,9 +76,10 @@ final class RegistrationService
                     throw new DomainException('برای این شماره موبایل یا کد ملی قبلاً حسابی ثبت شده است.');
                 }
 
-                // OTP consumption and account creation share one transaction.
+                // Return null (rather than throwing) so a failed-code attempt is committed.
+                // Successful OTP consumption and account creation remain atomic.
                 if (!$this->otpService->verifyRegistrationCode($mobile, $verificationCode)) {
-                    throw new DomainException('کد تأیید نادرست یا منقضی شده است.');
+                    return null;
                 }
 
                 $insertUser = $pdo->prepare(
@@ -96,7 +97,7 @@ final class RegistrationService
                     'last_name' => $lastName,
                     'password_hash' => password_hash($password, PASSWORD_DEFAULT),
                 ]);
-                $userId = (int) $pdo->lastInsertId();
+                $createdUserId = (int) $pdo->lastInsertId();
 
                 $assignRole = $pdo->prepare(
                     'INSERT INTO user_roles (user_id, role_id, assigned_at)
@@ -105,7 +106,7 @@ final class RegistrationService
 
                 foreach ($roles as $role) {
                     $assignRole->execute([
-                        'user_id' => $userId,
+                        'user_id' => $createdUserId,
                         'role_key' => $role,
                     ]);
                     if ($assignRole->rowCount() !== 1) {
@@ -113,8 +114,14 @@ final class RegistrationService
                     }
                 }
 
-                return $userId;
+                return $createdUserId;
             });
+
+            if ($userId === null) {
+                throw new DomainException('کد تأیید نادرست یا منقضی شده است.');
+            }
+
+            return $userId;
         } catch (PDOException $exception) {
             if ($exception->getCode() === '23000') {
                 throw new DomainException('برای این شماره موبایل یا کد ملی قبلاً حسابی ثبت شده است.', 0, $exception);

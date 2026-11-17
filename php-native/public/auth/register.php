@@ -39,11 +39,16 @@ if (Http::method() === 'POST') {
                 'type' => 'success',
                 'message' => 'کد تأیید ارسال شد. کد تا پنج دقیقه اعتبار دارد.',
             ];
-        } catch (InvalidArgumentException|RuntimeException $exception) {
+        } catch (InvalidArgumentException $exception) {
             $_SESSION['registration_flash'] = [
                 'type' => 'error',
                 'message' => $exception->getMessage(),
             ];
+        } catch (RuntimeException $exception) {
+            $message = str_contains($exception->getMessage(), 'تعداد درخواست کد')
+                ? $exception->getMessage()
+                : 'در حال حاضر ارسال کد تأیید ممکن نیست. کمی بعد دوباره تلاش کن.';
+            $_SESSION['registration_flash'] = ['type' => 'error', 'message' => $message];
         } catch (Throwable $exception) {
             error_log('[Paracham Sorkh] Registration OTP request failed: ' . $exception->getMessage());
             $_SESSION['registration_flash'] = [
@@ -72,8 +77,10 @@ if (Http::method() === 'POST') {
                 throw new DomainException('برای ادامه، ابتدا شماره موبایل خود را تأیید کن.');
             }
 
-            $password = Http::postString('password', 100);
-            $passwordConfirmation = Http::postString('password_confirmation', 100);
+            $password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : '';
+            $passwordConfirmation = isset($_POST['password_confirmation']) && is_string($_POST['password_confirmation'])
+                ? $_POST['password_confirmation']
+                : '';
             if (!hash_equals($password, $passwordConfirmation)) {
                 throw new InvalidArgumentException('تکرار رمز عبور با رمز اصلی یکسان نیست.');
             }
@@ -96,7 +103,6 @@ if (Http::method() === 'POST') {
                 $_SESSION['registration_old']
             );
             $_SESSION['registration_success'] = true;
-            $_SESSION['registration_user_id'] = $userId;
             Http::redirect('./register.php');
         } catch (InvalidArgumentException|DomainException $exception) {
             $_SESSION['registration_flash'] = [
@@ -106,8 +112,9 @@ if (Http::method() === 'POST') {
         } catch (RuntimeException $exception) {
             $_SESSION['registration_flash'] = [
                 'type' => 'error',
-                'message' => $exception->getMessage(),
+                'message' => 'ثبت‌نام انجام نشد. لطفاً کمی بعد دوباره تلاش کن.',
             ];
+            error_log('[Paracham Sorkh] Registration runtime error: ' . $exception->getMessage());
         } catch (Throwable $exception) {
             error_log('[Paracham Sorkh] Registration failed: ' . $exception->getMessage());
             $_SESSION['registration_flash'] = [
@@ -130,7 +137,7 @@ unset($_SESSION['registration_old']);
 $mobile = $_SESSION['registration_mobile'] ?? '';
 $stage = is_string($mobile) && MobileNumber::isValid($mobile) ? 'details' : 'mobile';
 $success = ($_SESSION['registration_success'] ?? false) === true;
-unset($_SESSION['registration_success'], $_SESSION['registration_user_id']);
+unset($_SESSION['registration_success']);
 $selectedRoles = is_array($old['roles'] ?? null) ? $old['roles'] : ['seeker'];
 $csrfToken = Csrf::token();
 ?>
