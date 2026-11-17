@@ -1,11 +1,11 @@
 {
-  "id": "/",
+  "id": "./index.php",
   "name": "پرچم سرخ",
   "short_name": "پرچم سرخ",
   "description": "سامانه همراهی داوطلبانه",
   "lang": "fa",
   "dir": "rtl",
-  "start_url": "./requests/create.php",
+  "start_url": "./index.php",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
