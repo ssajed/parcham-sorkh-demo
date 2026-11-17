@@ -40,7 +40,7 @@ final class OtpService
         // The provider owns OTP generation; store a hash of the exact code it issued.
         // If persistence fails after delivery, the user must request a fresh code.
         $code = NationalCode::normalize($this->smsGateway->sendVerificationCode($mobile));
-        if (preg_match('/^[0-9]{6}$/', $code) !== 1) {
+        if (preg_match('/^[0-9]{4,12}$/', $code) !== 1) {
             throw new RuntimeException('درگاه پیامک کد تأیید معتبری برنگرداند.');
         }
 
@@ -64,7 +64,7 @@ final class OtpService
     {
         $mobile = MobileNumber::normalize($mobile);
         $code = NationalCode::normalize($code);
-        if (!MobileNumber::isValid($mobile) || preg_match('/^[0-9]{6}$/', $code) !== 1) {
+        if (!MobileNumber::isValid($mobile) || preg_match('/^[0-9]{4,12}$/', $code) !== 1) {
             return false;
         }
 
