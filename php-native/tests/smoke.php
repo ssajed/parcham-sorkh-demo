@@ -33,6 +33,40 @@ final class SmokeTestSmsGateway implements SmsGateway
     }
 }
 
+
+$GLOBALS['smoke_provider_code'] = '۱۲۳۴۵۶';
+
+function melipayamak_send_otp(string $mobile): array
+{
+    if (!MobileNumber::isValid($mobile)) {
+        throw new InvalidArgumentException('Invalid test mobile.');
+    }
+
+    return ['code' => $GLOBALS['smoke_provider_code']];
+}
+
+function expectRuntimeFailure(callable $callback, string $message): void
+{
+    try {
+        $callback();
+    } catch (RuntimeException) {
+        return;
+    }
+
+    throw new RuntimeException($message);
+}
+
+$providerGateway = new MelipayamakSmsGateway();
+expect(
+    $providerGateway->sendVerificationCode('09123456789') === '123456',
+    'Melipayamak OTP digits were not normalized.'
+);
+$GLOBALS['smoke_provider_code'] = '12345';
+expectRuntimeFailure(
+    static fn () => $providerGateway->sendVerificationCode('09123456789'),
+    'The Melipayamak adapter accepted a non-six-digit code.'
+);
+
 expect(NationalCode::isValid('1234567891'), 'A structurally valid national code was rejected.');
 expect(NationalCode::isValid('۱۲۳۴۵۶۷۸۹۱'), 'Persian national-code digits were not normalized.');
 expect(!NationalCode::isValid('1234567890'), 'An invalid national-code checksum was accepted.');
