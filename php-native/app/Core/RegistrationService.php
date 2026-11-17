@@ -23,7 +23,7 @@ final class RegistrationService
         $firstName = trim($this->stringInput($input, 'first_name'));
         $lastName = trim($this->stringInput($input, 'last_name'));
         $password = $this->stringInput($input, 'password');
-        $verificationCode = $this->stringInput($input, 'verification_code');
+        $verificationCode = NationalCode::normalize($this->stringInput($input, 'verification_code'));
         $requestedRoles = $input['roles'] ?? ['seeker'];
 
         if (!is_array($requestedRoles)) {
@@ -48,8 +48,8 @@ final class RegistrationService
         if (strlen($password) < 10 || strlen($password) > 72) {
             throw new InvalidArgumentException('رمز عبور باید حداقل ۱۰ و حداکثر ۷۲ بایت باشد.');
         }
-        if (preg_match('/^[0-9۰-۹٠-٩]{6}$/u', $verificationCode) !== 1) {
-            throw new InvalidArgumentException('کد تأیید شش‌رقمی معتبر نیست.');
+        if (preg_match('/^[0-9]{4,12}$/', $verificationCode) !== 1) {
+            throw new InvalidArgumentException('کد تأیید معتبر نیست.');
         }
         if ($roles === [] || array_diff($roles, self::ALLOWED_ROLES) !== []) {
             throw new InvalidArgumentException('نوع حساب انتخاب‌شده معتبر نیست.');
