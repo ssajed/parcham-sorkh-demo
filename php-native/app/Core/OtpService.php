@@ -37,7 +37,13 @@ final class OtpService
             throw new RuntimeException('تعداد درخواست کد تأیید بیش از حد مجاز است. کمی بعد دوباره تلاش کن.');
         }
 
-        $code = (string) random_int(100000, 999999);
+        // The provider owns OTP generation; store a hash of the exact code it issued.
+        // If persistence fails after delivery, the user must request a fresh code.
+        $code = NationalCode::normalize($this->smsGateway->sendVerificationCode($mobile));
+        if (preg_match('/^[0-9]{6}$/', $code) !== 1) {
+            throw new RuntimeException('درگاه پیامک کد تأیید معتبری برنگرداند.');
+        }
+
         $expiresAt = new DateTimeImmutable('+' . self::CODE_TTL_MINUTES . ' minutes');
         $insert = $pdo->prepare(
             "INSERT INTO sms_verification_codes
@@ -50,18 +56,6 @@ final class OtpService
             'code_hash' => password_hash($code, PASSWORD_DEFAULT),
             'expires_at' => $expiresAt->format('Y-m-d H:i:s'),
         ]);
-
-        try {
-            $this->smsGateway->sendVerificationCode($mobile, $code);
-        } catch (Throwable $exception) {
-            $invalidate = $pdo->prepare(
-                "UPDATE sms_verification_codes
-                 SET consumed_at = NOW()
-                 WHERE id = :id AND consumed_at IS NULL"
-            );
-            $invalidate->execute(['id' => $pdo->lastInsertId()]);
-            throw $exception;
-        }
 
         return $expiresAt;
     }

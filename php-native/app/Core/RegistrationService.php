@@ -25,6 +25,7 @@ final class RegistrationService
         $password = $this->stringInput($input, 'password');
         $verificationCode = $this->stringInput($input, 'verification_code');
         $requestedRoles = $input['roles'] ?? ['seeker'];
+
         if (!is_array($requestedRoles)) {
             throw new InvalidArgumentException('نوع حساب انتخاب‌شده معتبر نیست.');
         }
@@ -44,41 +45,42 @@ final class RegistrationService
         if (!$this->isValidName($firstName) || !$this->isValidName($lastName)) {
             throw new InvalidArgumentException('نام و نام خانوادگی را به‌درستی وارد کن.');
         }
-        if (!is_string($password) || strlen($password) < 10 || strlen($password) > 72) {
+        if (strlen($password) < 10 || strlen($password) > 72) {
             throw new InvalidArgumentException('رمز عبور باید حداقل ۱۰ و حداکثر ۷۲ بایت باشد.');
         }
-        if (!is_string($verificationCode) || preg_match('/^[0-9۰-۹٠-٩]{6}$/u', $verificationCode) !== 1) {
+        if (preg_match('/^[0-9۰-۹٠-٩]{6}$/u', $verificationCode) !== 1) {
             throw new InvalidArgumentException('کد تأیید شش‌رقمی معتبر نیست.');
         }
         if ($roles === [] || array_diff($roles, self::ALLOWED_ROLES) !== []) {
             throw new InvalidArgumentException('نوع حساب انتخاب‌شده معتبر نیست.');
         }
 
-        $pdo = Database::connection();
-        $duplicate = $pdo->prepare(
-            'SELECT id FROM users WHERE mobile = :mobile OR national_code = :national_code LIMIT 1'
-        );
-        $duplicate->execute([
-            'mobile' => $mobile,
-            'national_code' => $nationalCode,
-        ]);
-        if ($duplicate->fetchColumn() !== false) {
-            throw new DomainException('برای این شماره موبایل یا کد ملی قبلاً حسابی ثبت شده است.');
-        }
-
-        if (!$this->otpService->verifyRegistrationCode($mobile, $verificationCode)) {
-            throw new DomainException('کد تأیید نادرست یا منقضی شده است.');
-        }
-
         try {
-            return Database::transaction(static function (PDO $pdo) use (
+            return Database::transaction(function (PDO $pdo) use (
                 $mobile,
                 $nationalCode,
                 $firstName,
                 $lastName,
                 $password,
+                $verificationCode,
                 $roles
             ): int {
+                $duplicate = $pdo->prepare(
+                    'SELECT id FROM users WHERE mobile = :mobile OR national_code = :national_code LIMIT 1'
+                );
+                $duplicate->execute([
+                    'mobile' => $mobile,
+                    'national_code' => $nationalCode,
+                ]);
+                if ($duplicate->fetchColumn() !== false) {
+                    throw new DomainException('برای این شماره موبایل یا کد ملی قبلاً حسابی ثبت شده است.');
+                }
+
+                // OTP consumption and account creation share one transaction.
+                if (!$this->otpService->verifyRegistrationCode($mobile, $verificationCode)) {
+                    throw new DomainException('کد تأیید نادرست یا منقضی شده است.');
+                }
+
                 $insertUser = $pdo->prepare(
                     "INSERT INTO users
                         (mobile, national_code, first_name, last_name, password_hash,

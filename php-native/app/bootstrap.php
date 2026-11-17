@@ -30,8 +30,12 @@ function app_env(string $key, ?string $default = null): ?string
 date_default_timezone_set(app_env('APP_TIMEZONE', 'Asia/Tehran') ?? 'Asia/Tehran');
 
 if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
-    $secure = app_env('SESSION_SECURE', 'true') === 'true'
-        || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    // Never mark local HTTP development cookies as Secure; production remains Secure by default.
+    $secure = $https || (
+        app_env('APP_ENV', 'production') === 'production'
+        && app_env('SESSION_SECURE', 'true') === 'true'
+    );
 
     session_name(app_env('SESSION_NAME', 'parcham_sorkh_session') ?? 'parcham_sorkh_session');
     session_set_cookie_params([

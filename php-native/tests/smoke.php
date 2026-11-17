@@ -3,11 +3,33 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../app/Core/NationalCode.php';
 require_once __DIR__ . '/../app/Core/MobileNumber.php';
+require_once __DIR__ . '/../app/Core/SmsGateway.php';
+require_once __DIR__ . '/../app/Core/OtpService.php';
+require_once __DIR__ . '/../app/Core/RegistrationService.php';
 
 function expect(bool $condition, string $message): void
 {
     if (!$condition) {
         throw new RuntimeException($message);
+    }
+}
+
+function expectInvalidInput(callable $callback, string $message): void
+{
+    try {
+        $callback();
+    } catch (InvalidArgumentException $exception) {
+        return;
+    }
+
+    throw new RuntimeException($message);
+}
+
+final class SmokeTestSmsGateway implements SmsGateway
+{
+    public function sendVerificationCode(string $mobile): string
+    {
+        return '123456';
     }
 }
 
@@ -21,5 +43,33 @@ expect(MobileNumber::isValid('۰۹۱۲۳۴۵۶۷۸۹'), 'Persian mobile digits w
 expect(MobileNumber::normalize('+989123456789') === '09123456789', 'International mobile format was not normalized.');
 expect(MobileNumber::normalize('989123456789') === '09123456789', 'International mobile format without plus was not normalized.');
 expect(!MobileNumber::isValid('02112345678'), 'A landline number was accepted as a mobile number.');
+
+$registration = new RegistrationService(new OtpService(new SmokeTestSmsGateway()));
+$validBase = [
+    'mobile' => '09123456789',
+    'national_code' => '1234567891',
+    'first_name' => 'ساجد',
+    'last_name' => 'محمدی',
+    'password' => 'a-secure-password',
+    'verification_code' => '123456',
+    'roles' => ['seeker'],
+];
+
+expectInvalidInput(
+    static fn () => $registration->register(array_replace($validBase, ['mobile' => '02112345678'])),
+    'Registration accepted an invalid mobile number.'
+);
+expectInvalidInput(
+    static fn () => $registration->register(array_replace($validBase, ['national_code' => '1234567890'])),
+    'Registration accepted an invalid national-code checksum.'
+);
+expectInvalidInput(
+    static fn () => $registration->register(array_replace($validBase, ['roles' => ['admin']])),
+    'Public registration accepted the admin role.'
+);
+expectInvalidInput(
+    static fn () => $registration->register(array_replace($validBase, ['password' => 'short'])),
+    'Registration accepted a password shorter than ten bytes.'
+);
 
 fwrite(STDOUT, "Native PHP smoke tests passed.\n");

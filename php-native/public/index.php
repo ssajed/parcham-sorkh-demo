@@ -23,10 +23,10 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
     <span class="brand-copy"><strong>پرچم سرخ</strong><small>همراهی داوطلبانه</small></span>
   </a>
   <nav class="top-nav" aria-label="دسترسی سریع">
-    <a href="./requests/index.php">درخواست‌های من</a>
+    <a href="./requests/index.php">پیش‌نمایش درخواست‌ها</a>
     <a href="./helper/requests.php">همراه‌یار شو</a>
   </nav>
-  <a class="top-action" href="./requests/create.php">ثبت درخواست <span aria-hidden="true">←</span></a>
+  <a class="top-action" href="./auth/register.php">ثبت‌نام <span aria-hidden="true">←</span></a>
 </header>
 
 <main>
@@ -34,10 +34,10 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
     <div class="hero-copy">
       <span class="eyebrow"><i></i> همراهی، با احترام و اعتماد</span>
       <h1>با پرچم سرخ<br><em>به خیابان بیایید</em></h1>
-      <p>گاهی یک مسیر، با همراهی هم ساده‌تر می‌شود. درخواستت را ثبت کن یا اگر هم‌مسیر کسی هستی، برای همراهی داوطلبانه اعلام آمادگی کن.</p>
+      <p>گاهی یک مسیر، با همراهی هم ساده‌تر می‌شود. اگر به همراه نیاز داری یا می‌توانی داوطلبانه هم‌مسیر کسی شوی، از اینجا شروع کن.</p>
       <div class="hero-actions">
-        <a class="button button-primary" href="./requests/create.php">درخواست همراهی <span>←</span></a>
-        <a class="button button-light" href="./helper/requests.php">دیدن درخواست‌ها</a>
+        <a class="button button-primary" href="./auth/register.php">ساخت حساب کاربری <span>←</span></a>
+        <a class="button button-light" href="./helper/requests.php">دیدن پیش‌نمایش درخواست‌ها</a>
       </div>
       <div class="hero-footnote"><span class="status-dot"></span> نسخه آزمایشی در اردبیل</div>
     </div>
@@ -52,16 +52,16 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
   <section class="entry-section" aria-labelledby="entry-title">
     <div class="section-heading">
       <div><span class="section-kicker">از کجا شروع کنیم؟</span><h2 id="entry-title">یک قدم ساده برای هم‌مسیر شدن</h2></div>
-      <p>نقش خودت را انتخاب کن؛ هر دو مسیر از همین‌جا شروع می‌شوند.</p>
+      <p>نقش خودت را انتخاب کن؛ ساخت حساب از همین‌جا شروع می‌شود.</p>
     </div>
     <div class="entry-grid">
-      <a class="entry-card seeker-card" href="./requests/create.php">
+      <a class="entry-card seeker-card" href="./auth/register.php">
         <span class="entry-icon">＋</span>
-        <span class="entry-content"><strong>به همراه نیاز دارم</strong><small>درخواست همراهی ثبت کن و مسیر و زمانت را مشخص کن.</small><b>ثبت درخواست <span>←</span></b></span>
+        <span class="entry-content"><strong>به همراه نیاز دارم</strong><small>به‌عنوان همراه‌جو ثبت‌نام کن و برای مسیرت درخواست همراهی بساز.</small><b>ثبت‌نام همراه‌جو <span>←</span></b></span>
       </a>
-      <a class="entry-card helper-card" href="./helper/requests.php">
+      <a class="entry-card helper-card" href="./auth/register.php">
         <span class="entry-icon">↗</span>
-        <span class="entry-content"><strong>می‌توانم همراهی کنم</strong><small>درخواست‌های ثبت‌شده را ببین و مسیرهای هم‌جهت را پیدا کن.</small><b>مشاهده درخواست‌ها <span>←</span></b></span>
+        <span class="entry-content"><strong>می‌توانم همراهی کنم</strong><small>به‌عنوان همراه‌یار ثبت‌نام کن و برای همراهی داوطلبانه آماده شو.</small><b>ثبت‌نام همراه‌یار <span>←</span></b></span>
       </a>
     </div>
   </section>
