@@ -4,7 +4,7 @@ declare(strict_types=1);
 interface SmsGateway
 {
     /**
-     * Send a registration OTP and return the exact six-digit code issued by the provider.
+     * Send a registration OTP and return the exact numeric code issued by the provider.
      */
     public function sendVerificationCode(string $mobile): string;
 }
@@ -37,7 +37,9 @@ final class MelipayamakSmsGateway implements SmsGateway
             ? NationalCode::normalize($result['code'])
             : '';
 
-        if (preg_match('/^[0-9]{6}$/', $code) !== 1) {
+        // Melipayamak owns OTP generation. Preserve its exact numeric value;
+        // the provider's documented example returns a ten-digit code.
+        if (preg_match('/^[0-9]{4,12}$/', $code) !== 1) {
             throw new RuntimeException('The SMS provider did not return a valid verification code.');
         }
 
