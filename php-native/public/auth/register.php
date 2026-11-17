@@ -177,7 +177,7 @@ $csrfToken = Csrf::token();
       <div class="card-heading">
         <span class="section-kicker">ساخت حساب کاربری</span>
         <h2 id="form-title"><?= $stage === 'mobile' ? 'شماره موبایلت را وارد کن' : 'اطلاعات حساب را تکمیل کن' ?></h2>
-        <p><?= $stage === 'mobile' ? 'یک کد شش‌رقمی برای تأیید شماره ارسال می‌شود.' : 'کد ارسال‌شده را وارد کن و مشخصاتت را تکمیل کن.' ?></p>
+        <p><?= $stage === 'mobile' ? 'کد تأیید برای شماره موبایل ارسال می‌شود.' : 'کد ارسال‌شده را وارد کن و مشخصاتت را تکمیل کن.' ?></p>
       </div>
 
       <?php if (is_array($flash) && isset($flash['message'])): ?>
@@ -196,7 +196,7 @@ $csrfToken = Csrf::token();
         <form method="post" action="./register.php" class="auth-form">
           <input type="hidden" name="_token" value="<?= auth_e($csrfToken) ?>">
           <input type="hidden" name="action" value="register">
-          <label class="field"><span>کد تأیید پیامک‌شده</span><input name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9۰-۹٠-٩]{6}" maxlength="6" placeholder="کد شش‌رقمی" required dir="ltr"></label>
+          <label class="field"><span>کد تأیید پیامک‌شده</span><input name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9۰-۹٠-٩]{4,12}" minlength="4" maxlength="12" placeholder="کد تأیید" required dir="ltr"></label>
           <div class="field-grid">
             <label class="field"><span>نام</span><input name="first_name" type="text" autocomplete="given-name" maxlength="160" value="<?= auth_e((string) ($old['first_name'] ?? '')) ?>" required></label>
             <label class="field"><span>نام خانوادگی</span><input name="last_name" type="text" autocomplete="family-name" maxlength="160" value="<?= auth_e((string) ($old['last_name'] ?? '')) ?>" required></label>
