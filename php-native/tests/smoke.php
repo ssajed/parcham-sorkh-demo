@@ -33,7 +33,6 @@ final class SmokeTestSmsGateway implements SmsGateway
     }
 }
 
-
 $GLOBALS['smoke_provider_code'] = '۱۲۳۴۵۶';
 
 function melipayamak_send_otp(string $mobile): array
@@ -61,10 +60,25 @@ expect(
     $providerGateway->sendVerificationCode('09123456789') === '123456',
     'Melipayamak OTP digits were not normalized.'
 );
-$GLOBALS['smoke_provider_code'] = '12345';
+$GLOBALS['smoke_provider_code'] = '3741437414';
+expect(
+    $providerGateway->sendVerificationCode('09123456789') === '3741437414',
+    'The Melipayamak adapter did not preserve the provider ten-digit OTP.'
+);
+$GLOBALS['smoke_provider_code'] = '۱۲۳۴۵۶۷۸۹۰';
+expect(
+    $providerGateway->sendVerificationCode('09123456789') === '1234567890',
+    'Persian ten-digit provider OTP was not normalized.'
+);
+$GLOBALS['smoke_provider_code'] = '123';
 expectRuntimeFailure(
     static fn () => $providerGateway->sendVerificationCode('09123456789'),
-    'The Melipayamak adapter accepted a non-six-digit code.'
+    'The Melipayamak adapter accepted an OTP shorter than four digits.'
+);
+$GLOBALS['smoke_provider_code'] = '1234567890123';
+expectRuntimeFailure(
+    static fn () => $providerGateway->sendVerificationCode('09123456789'),
+    'The Melipayamak adapter accepted an OTP longer than twelve digits.'
 );
 
 expect(NationalCode::isValid('1234567891'), 'A structurally valid national code was rejected.');
@@ -104,6 +118,10 @@ expectInvalidInput(
 expectInvalidInput(
     static fn () => $registration->register(array_replace($validBase, ['password' => 'short'])),
     'Registration accepted a password shorter than ten bytes.'
+);
+expectInvalidInput(
+    static fn () => $registration->register(array_replace($validBase, ['verification_code' => '123'])),
+    'Registration accepted an OTP shorter than four digits.'
 );
 
 fwrite(STDOUT, "Native PHP smoke tests passed.\n");
