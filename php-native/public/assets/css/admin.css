@@ -1,3 +1,5 @@
+@charset "UTF-8";
+
 @font-face {
     font-family: "Vazirmatn";
     src: url("/assets/fonts/Vazirmatn-Thin.ttf") format("truetype");
@@ -69,8 +71,6 @@
     font-weight: 900;
     font-display: swap;
 }
-
-@charset "UTF-8";
 
 :root {
     --green-950: #102f28;
