@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#123d32">
+    <meta name="theme-color" content="#8f1424">
 
     <title>ورود مدیران | پرچم سرخ</title>
 
@@ -56,7 +56,7 @@
         .login-card {
             width: 100%;
             max-width: 440px;
-            padding: 42px;
+            padding: 36px;
             background: #fff;
             border: 1px solid #e7ece8;
             border-radius: 22px;
@@ -76,7 +76,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 18px;
-            background: #123d32;
+            background: #8f1424;
             color: #fff;
             font-size: 30px;
             font-weight: 700;
@@ -88,7 +88,7 @@
             position: absolute;
             width: 10px;
             height: 10px;
-            background: #c8323e;
+            background: #c52238;
             border: 3px solid #fff;
             border-radius: 50%;
             bottom: -3px;
@@ -97,7 +97,7 @@
 
         .brand h1 {
             margin: 0;
-            color: #123d32;
+            color: #8f1424;
             font-size: 23px;
             font-weight: 700;
         }
@@ -151,8 +151,8 @@
         }
 
         .field input:focus {
-            border-color: #286b54;
-            box-shadow: 0 0 0 3px rgba(40, 107, 84, .10);
+            border-color: #c52238;
+            box-shadow: 0 0 0 3px rgba(197, 34, 56, .12);
             background: #fff;
         }
 
@@ -166,7 +166,7 @@
             margin-top: 7px;
             border: 0;
             border-radius: 11px;
-            background: #164c3c;
+            background: #a8172a;
             color: #fff;
             font: inherit;
             font-size: 15px;
@@ -176,7 +176,7 @@
         }
 
         .submit-button:hover {
-            background: #103a2e;
+            background: #8f1424;
         }
 
         .submit-button:active {
@@ -209,7 +209,7 @@
             }
 
             .login-card {
-                padding: 30px 23px;
+                padding: 26px 18px;
                 border-radius: 18px;
             }
         }
@@ -219,7 +219,7 @@
 <body>
     <main class="login-card">
         <header class="brand">
-            <div class="brand-mark" aria-hidden="true">پ</div>
+            <img class="brand-mark" src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ">
 
             <h1>پرچم سرخ</h1>
 
