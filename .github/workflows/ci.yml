@@ -104,3 +104,6 @@ jobs:
 
       - name: Run native PHP smoke tests
         run: php php-native/tests/smoke.php
+
+      - name: Run Native PHP HTTP smoke tests
+        run: bash php-native/tests/http-smoke.sh
