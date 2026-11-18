@@ -8,7 +8,7 @@
     <div class="mx-auto max-w-4xl">
         <a href="{{ route('companion-seeker.dashboard') }}" class="text-sm font-bold text-red-800 underline">بازگشت به داشبورد</a>
         <header class="mt-5 rounded-3xl bg-gradient-to-l from-red-900 to-red-700 p-6 text-white shadow-sm sm:p-9">
-            <div class="flex items-center gap-4"><img src="{{ asset('images/parcham-sorkh-logo.jpg') }}" alt="لوگوی پرچم سرخ" class="h-16 w-20 rounded-xl bg-white object-contain p-1"><div><p class="text-sm text-red-100">حساب کاربری</p><h1 class="mt-1 text-2xl font-black">پروفایل همراه‌یار</h1><p class="mt-2 text-sm text-red-100">اطلاعات شخصی و مشخصات خودرو</p></div></div>
+            <div class="flex items-center gap-4"><img src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ" class="h-16 w-20 rounded-xl bg-white object-contain p-1"><div><p class="text-sm text-red-100">حساب کاربری</p><h1 class="mt-1 text-2xl font-black">پروفایل همراه‌یار</h1><p class="mt-2 text-sm text-red-100">اطلاعات شخصی و مشخصات خودرو</p></div></div>
         </header>
         @if(session('status'))<div class="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800" role="status">{{ session('status') }}</div>@endif
         @if($errors->any())<div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
