@@ -1849,3 +1849,6 @@ svg {
     .from-green-950 { --tw-gradient-from: #650d18 var(--tw-gradient-from-position) !important; }
     .to-green-800 { --tw-gradient-to: #a91b2c var(--tw-gradient-to-position) !important; }
 }
+
+.brand-logo { display:block; width:112px; height:62px; object-fit:contain; flex:0 0 auto; }
+@media (max-width:760px) { .brand-logo { width:88px; height:54px; } }
