@@ -538,6 +538,20 @@
                         @enderror
                     </div>
 
+                    {{-- رنگ خودرو --}}
+                    <div>
+                        <label for="vehicle_color" class="register-label">رنگ خودرو</label>
+                        <input id="vehicle_color" name="vehicle_color" type="text"
+                            value="{{ old('vehicle_color') }}" maxlength="40"
+                            placeholder="مثلاً سفید، مشکی یا نقره‌ای"
+                            @required(old('role', 'companion_seeker') === 'companion_helper')
+                            @disabled(old('role', 'companion_seeker') !== 'companion_helper')
+                            class="register-input">
+                        @error('vehicle_color')
+                            <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     {{-- مدل خودرو --}}
                     <div>
                         <label for="vehicle_model" class="register-label">
@@ -889,6 +903,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const termsLink = document.getElementById('terms-link');
     const termsTitle = document.getElementById('terms-document-title');
 
+    const vehicleColor = document.getElementById('vehicle_color');
     const vehicleModel = document.getElementById('vehicle_model');
     const vehicleCapacity = document.getElementById('vehicle_capacity');
 
@@ -898,6 +913,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const plateLast = document.getElementById('vehicle_plate_last');
 
     const vehicleInputs = [
+        vehicleColor,
         vehicleModel,
         vehicleCapacity,
         plateRegion,
