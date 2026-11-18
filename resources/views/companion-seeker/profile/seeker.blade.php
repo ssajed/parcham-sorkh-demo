@@ -6,7 +6,7 @@
         <a href="{{ route('companion-seeker.dashboard') }}" class="text-sm font-bold text-red-800 underline">بازگشت به داشبورد</a>
         <header class="mt-5 rounded-3xl bg-gradient-to-l from-red-900 to-red-700 p-6 text-white shadow-sm sm:p-9">
             <div class="flex items-center gap-4">
-                <img src="{{ asset('images/parcham-sorkh-logo.jpg') }}" alt="لوگوی پرچم سرخ" class="h-16 w-20 rounded-xl bg-white object-contain p-1">
+                <img src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ" class="h-16 w-20 rounded-xl bg-white object-contain p-1">
                 <div><p class="text-sm text-red-100">حساب کاربری</p><h1 class="mt-1 text-2xl font-black">پروفایل همراه‌جو</h1><p class="mt-2 text-sm text-red-100">مشاهده و ویرایش اطلاعات حساب</p></div>
             </div>
         </header>
