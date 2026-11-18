@@ -47,7 +47,9 @@ Route::prefix('companion')->name('companion-seeker.')->group(function (): void {
     Route::middleware(['auth', 'companion-access'])->group(function (): void {
         Route::view('/dashboard', 'companion-seeker.dashboard')->name('dashboard');
         Route::get('/profile/seeker', [CompanionProfileController::class, 'seeker'])->name('profile.seeker');
+        Route::put('/profile/seeker', [CompanionProfileController::class, 'updateSeeker'])->name('profile.seeker.update');
         Route::get('/profile/helper', [CompanionProfileController::class, 'helper'])->name('profile.helper');
+        Route::put('/profile/helper', [CompanionProfileController::class, 'updateHelper'])->name('profile.helper.update');
 
         Route::get('/requests', [AccompanimentRequestController::class, 'index'])->name('requests.index');
         Route::get('/requests/create', [AccompanimentRequestController::class, 'create'])->name('requests.create');
@@ -64,6 +66,11 @@ Route::prefix('companion')->name('companion-seeker.')->group(function (): void {
     });
 });
 
-Route::view('/terms', 'pages.terms')->name('terms');
+Route::get('/terms', fn () => redirect()->route('terms.role', ['role' => 'companion_seeker']))->name('terms');
+Route::get('/terms/{role}', function (string $role) {
+    abort_unless(in_array($role, ['companion_seeker', 'companion_helper'], true), 404);
+
+    return view('pages.terms', ['role' => $role]);
+})->name('terms.role');
 Route::view('/register', 'auth.register')->name('register');
 Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:5,1')->name('register.store');
