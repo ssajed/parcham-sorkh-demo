@@ -6,6 +6,14 @@
 @section('meta_description', 'ثبت‌نام در سامانه همراهی رایگان و بشردوستانه پرچم سرخ.')
 
 @section('content')
+@php
+    $selectedRole = old('role', 'companion_seeker');
+    $termsVersions = [
+        'companion_seeker' => 'seeker-2026-11-18-v1',
+        'companion_helper' => 'helper-2026-11-18-v1',
+    ];
+    $selectedTermsVersion = $termsVersions[$selectedRole] ?? $termsVersions['companion_seeker'];
+@endphp
 
 <style>
     .register-page {
@@ -822,8 +830,9 @@
                     ثبت‌نام به‌تنهایی به معنای تأیید یا فعال‌شدن حساب نیست.
                 </div>
 
-                {{-- پذیرش قوانین --}}
-                <section class="rounded-xl border border-gray-200 bg-slate-50 p-4">
+                {{-- پذیرش سند اختصاصی نقش --}}
+                <section class="rounded-xl border border-red-200 bg-red-50/50 p-4">
+                    <input type="hidden" id="terms_version" name="terms_version" value="{{ $selectedTermsVersion }}">
                     <label for="accepted_terms" class="flex cursor-pointer items-start gap-3">
                         <input
                             id="accepted_terms"
@@ -832,18 +841,21 @@
                             value="1"
                             @checked(old('accepted_terms'))
                             required
-                            class="mt-1 h-5 w-5 shrink-0 rounded border-gray-300 text-green-800 focus:ring-green-700"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-gray-300 accent-red-700"
                         >
                         <span class="text-sm leading-7 text-gray-700">
-                            قوانین و شرایط استفاده از پرچم سرخ را
-                            <a href="{{ route('terms') }}" target="_blank" rel="noopener noreferrer"
-                               class="font-black text-green-800 underline underline-offset-4">
-                                مطالعه کرده‌ام
+                            <a id="terms-link" href="{{ route('terms.role', ['role' => $selectedRole]) }}"
+                               target="_blank" rel="noopener noreferrer"
+                               class="font-black text-red-800 underline underline-offset-4">
+                                <span id="terms-document-title">{{ $selectedRole === 'companion_helper' ? 'قرارداد همکاری همراه‌یار' : 'شرایط و قوانین استفاده همراه‌جو' }}</span>
                             </a>
-                            و می‌پذیرم.
+                            را مطالعه کرده‌ام و می‌پذیرم.
                         </span>
                     </label>
                     @error('accepted_terms')
+                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                    @error('terms_version')
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </section>
@@ -873,6 +885,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const roleInputs = document.querySelectorAll('input[name="role"]');
     const vehicleFields = document.getElementById('vehicle-fields');
+    const termsVersion = document.getElementById('terms_version');
+    const termsLink = document.getElementById('terms-link');
+    const termsTitle = document.getElementById('terms-document-title');
 
     const vehicleModel = document.getElementById('vehicle_model');
     const vehicleCapacity = document.getElementById('vehicle_capacity');
@@ -898,6 +913,11 @@ document.addEventListener('DOMContentLoaded', function () {
         )?.value;
 
         const isHelper = selectedRole === 'companion_helper';
+        const roleSlug = isHelper ? 'companion_helper' : 'companion_seeker';
+
+        termsVersion.value = isHelper ? 'helper-2026-11-18-v1' : 'seeker-2026-11-18-v1';
+        termsLink.href = '/terms/' + roleSlug;
+        termsTitle.textContent = isHelper ? 'قرارداد همکاری همراه‌یار' : 'شرایط و قوانین استفاده همراه‌جو';
 
         vehicleFields.hidden = !isHelper;
 
