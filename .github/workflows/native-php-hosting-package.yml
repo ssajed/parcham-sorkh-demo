@@ -76,6 +76,14 @@ jobs:
 
           find release/native_app release/public_html -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           bash php-native/tests/http-smoke.sh
+
+          # Simulate the actual shared-hosting directory depth and private app location.
+          deploy_root="$RUNNER_TEMP/native-deploy-sim"
+          mkdir -p "$deploy_root/native_app" "$deploy_root/domains/demo.example.test/public_html"
+          cp -a release/native_app/. "$deploy_root/native_app/"
+          cp -a release/public_html/. "$deploy_root/domains/demo.example.test/public_html/"
+          DOCROOT="$deploy_root/domains/demo.example.test/public_html" bash php-native/tests/http-smoke.sh
+
           cd release
           zip -qr parcham-sorkh-native-hosting.zip native_app public_html INSTALL-FA.txt BUILD-INFO.txt
           unzip -l parcham-sorkh-native-hosting.zip
