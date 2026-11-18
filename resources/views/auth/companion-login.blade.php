@@ -9,7 +9,6 @@
         <div class="mb-7 text-center">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-3 text-2xl font-black text-green-900">
                 <img src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ" class="h-14 w-16 rounded-xl bg-white object-contain p-1 shadow-sm">
-                پرچم سرخ
             </a>
             <h1 class="mt-6 text-2xl font-black text-gray-900">ورود به حساب همراهان</h1>
             <p class="mt-2 text-sm leading-7 text-gray-600">برای ادامه فعالیت به‌عنوان همراه‌جو یا همراه‌یار وارد حساب خود شوید.</p>
