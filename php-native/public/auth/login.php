@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 try {
-    require_once dirname(__DIR__, 2) . '/_app-bootstrap.php';
+    require_once dirname(__DIR__) . '/_app-bootstrap.php';
 } catch (Throwable $exception) {
     error_log('[Paracham Sorkh] Login bootstrap failed: ' . $exception->getMessage());
     http_response_code(503);
