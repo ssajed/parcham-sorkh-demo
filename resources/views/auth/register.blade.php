@@ -372,9 +372,7 @@
             <a href="{{ route('home') }}"
                class="inline-flex items-center justify-center gap-3 text-3xl font-black text-green-900">
 
-                <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-600 text-3xl text-white shadow-sm">
-                    پ
-                </span>
+                <img src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ" class="h-16 w-20 rounded-xl bg-white object-contain p-1 shadow-sm">
 
                 پرچم سرخ
             </a>
