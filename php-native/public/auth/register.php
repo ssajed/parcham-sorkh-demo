@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/_app-bootstrap.php';
+require_once dirname(__DIR__) . '/_app-bootstrap.php';
 
 function auth_e(string $value): string
 {
