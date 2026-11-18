@@ -43,7 +43,7 @@ class CompanionProfileController extends Controller
         return back()->with('status', 'اطلاعات پروفایل همراه‌جو با موفقیت به‌روزرسانی شد.');
     }
 
-    public function updateHelper(Request $request): RedirectResponse
+    public function updateHelper(Request $request): View|RedirectResponse
     {
         abort_unless($request->user()->can_be_companion_helper, 403);
 
