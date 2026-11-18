@@ -59,12 +59,14 @@ class RegistrationTermsAcceptanceTest extends TestCase
             'password_confirmation' => 'SecurePass123',
             'role' => 'companion_helper',
             'vehicle_model' => 'پژو ۲۰۶',
+            'vehicle_color' => 'سفید',
             'vehicle_plate_region' => '12',
             'vehicle_plate_three' => '345',
             'vehicle_plate_letter' => 'ب',
             'vehicle_plate_last' => '67',
             'vehicle_capacity' => '3',
             'accepted_terms' => '1',
+            'terms_version' => 'helper-2026-11-18-v1',
         ]);
 
         $response->assertRedirect('/register');
