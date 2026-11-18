@@ -6,7 +6,7 @@
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('icons/icon-192.svg') }}" type="image/svg+xml">
 
-    <meta name="theme-color" content="#123c32">
+    <meta name="theme-color" content="#8f1424">
     <meta name="description" content="@yield('meta_description', 'پرچم سرخ؛ بستری برای همیاری داوطلبانه و همراهی انسانی.')">
 
     <title>@yield('title', 'پرچم سرخ') | با هم، برای هم</title>
