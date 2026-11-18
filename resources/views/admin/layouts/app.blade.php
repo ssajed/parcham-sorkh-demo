@@ -46,7 +46,7 @@
                     <img class="admin-brand-logo" src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ">
 
                     <span class="admin-brand-text">
-                        <strong>پرچم سرخ</strong>
+                        <strong>سامانه مدیریت</strong>
                         <small>سامانه مدیریت</small>
                     </span>
 
