@@ -1,0 +1,90 @@
+name: Build Native PHP hosting package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/native-php-backend-foundation]
+    paths:
+      - 'php-native/**'
+      - '.github/workflows/native-php-hosting-package.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build private-app and public-root archive
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_mysql, curl, openssl
+          coverage: none
+
+      - name: Assemble Native PHP hosting layout
+        run: |
+          set -euo pipefail
+          mkdir -p release/native_app/app release/native_app/config release/native_app/database release/public_html
+
+          rsync -a php-native/app/ release/native_app/app/
+          rsync -a --exclude='melipayamak.php' php-native/config/ release/native_app/config/
+          rsync -a php-native/database/ release/native_app/database/
+          cp php-native/.env.example release/native_app/.env.example
+          cp php-native/.htaccess release/native_app/.htaccess
+          cp -a php-native/public/. release/public_html/
+
+          cat > release/INSTALL-FA.txt <<'TXT'
+          بسته استقرار نسخه PHP Native پرچم سرخ
+
+          ساختار بسته:
+            native_app/   کد خصوصی PHP، تنظیمات نمونه و ساختار دیتابیس
+            public_html/  تنها فایل‌هایی که باید در ریشه عمومی وب قرار بگیرند
+
+          مسیر پیشنهادی روی هاست DirectAdmin:
+            /home/ACCOUNT/native_app/
+            /home/ACCOUNT/domains/DOMAIN/public_html/
+
+          1) پیش از هر تغییری از فایل‌های هاست نسخه پشتیبان بگیرید.
+          2) محتویات پوشه native_app این بسته را با پوشه موجود /native_app ادغام کنید.
+             فایل /native_app/.env موجود را حفظ کنید و هرگز آن را با فایل نمونه جایگزین نکنید.
+             فایل محرمانه config/melipayamak.php موجود را نیز حفظ کنید.
+          3) فقط محتویات پوشه public_html این بسته را در Document Root زیردامنه یا دامنه کپی کنید.
+          4) Document Root باید همان public_html باشد؛ پوشه native_app نباید داخل public_html قرار بگیرد.
+          5) فایل public_html/.htaccess بسته باید جایگزین فایل قبلی شود؛ این نسخه علاوه بر فایل‌های مخفی،
+             پوشه‌های خصوصی باقی‌مانده از استقرار قبلی (app/config/database/tests) را نیز مسدود می‌کند.
+          6) پس از اطمینان از سالم بودن /native_app/.env، نسخه کپی‌شده .env و .env.example را از public_html حذف کنید.
+          7) پس از آزمایش موفق نسخه جدید، پوشه‌های کپی‌شده app، config، database و tests و پوشه قدیمی public
+             را از public_html حذف کنید. پیش از حذف، مسیرها را دقیق بررسی کنید و به /native_app دست نزنید.
+          8) در DirectAdmin، PHP 8.3 و افزونه‌های PDO MySQL، cURL و OpenSSL فعال باشند.
+          9) دیتابیس موجود Native حفظ می‌شود. این بسته هیچ migration، import، seed یا تغییر دیتابیسی اجرا نمی‌کند.
+          10) هیچ فایل واقعی .env یا تنظیم محرمانه ملی‌پیامک در این بسته قرار ندارد.
+
+          راه‌اندازی محلی:
+            php -S 127.0.0.1:8080 -t php-native/public
+
+          ورود مدیریت:
+            /auth/login.php
+          TXT
+
+          printf 'Commit: %s\nPHP target: 8.3\n' "$GITHUB_SHA" > release/BUILD-INFO.txt
+
+          find release/native_app release/public_html -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          bash php-native/tests/http-smoke.sh
+          cd release
+          zip -qr parcham-sorkh-native-hosting.zip native_app public_html INSTALL-FA.txt BUILD-INFO.txt
+          unzip -l parcham-sorkh-native-hosting.zip
+          ls -lh parcham-sorkh-native-hosting.zip
+
+      - name: Upload Native PHP hosting archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcham-sorkh-native-hosting-${{ github.sha }}
+          path: release/parcham-sorkh-native-hosting.zip
+          if-no-files-found: error
+          retention-days: 14
