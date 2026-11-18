@@ -69,31 +69,17 @@
         }
 
         .brand-mark {
-            width: 62px;
-            height: 62px;
+            display: block;
+            width: 132px;
+            height: 104px;
             margin: 0 auto 17px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 18px;
-            background: #8f1424;
-            color: #fff;
-            font-size: 30px;
-            font-weight: 700;
-            position: relative;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #fff;
+            padding: 2px;
         }
 
-        .brand-mark::after {
-            content: "";
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            background: #c52238;
-            border: 3px solid #fff;
-            border-radius: 50%;
-            bottom: -3px;
-            left: -3px;
-        }
+        
 
         .brand h1 {
             margin: 0;
@@ -221,7 +207,7 @@
         <header class="brand">
             <img class="brand-mark" src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ">
 
-            <h1>پرچم سرخ</h1>
+            
 
             <p>سامانه مدیریت و همراهی داوطلبانه</p>
         </header>
