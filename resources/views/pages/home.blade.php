@@ -657,8 +657,7 @@
                         <span></span>
                     </span>
 
-                    <span class="brand-name">پرچم سرخ</span>
-                </a>
+                    </a>
 
                 <p>
                     سامانه همراهی داوطلبانه و انسانی؛
