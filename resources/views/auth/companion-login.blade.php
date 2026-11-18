@@ -8,7 +8,7 @@
     <div class="mx-auto max-w-md">
         <div class="mb-7 text-center">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-3 text-2xl font-black text-green-900">
-                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-900 text-2xl text-white">پ</span>
+                <img src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ" class="h-14 w-16 rounded-xl bg-white object-contain p-1 shadow-sm">
                 پرچم سرخ
             </a>
             <h1 class="mt-6 text-2xl font-black text-gray-900">ورود به حساب همراهان</h1>
