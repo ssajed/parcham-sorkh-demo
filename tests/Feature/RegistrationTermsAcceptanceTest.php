@@ -35,11 +35,13 @@ class RegistrationTermsAcceptanceTest extends TestCase
             'password_confirmation' => 'SecurePass123',
             'role' => 'companion_helper',
             'vehicle_model' => 'پژو ۲۰۶',
+            'vehicle_color' => 'سفید',
             'vehicle_plate_region' => '12',
             'vehicle_plate_three' => '345',
             'vehicle_plate_letter' => 'ب',
             'vehicle_plate_last' => '67',
             'accepted_terms' => '1',
+            'terms_version' => 'helper-2026-11-18-v1',
         ]);
 
         $response->assertRedirect('/register');
@@ -69,7 +71,7 @@ class RegistrationTermsAcceptanceTest extends TestCase
         $this->assertDatabaseHas('users', [
             'mobile' => '09123456789',
             'vehicle_capacity' => 3,
-            'terms_version' => '2026-11-12-v1',
+            'terms_version' => 'helper-2026-11-18-v1',
         ]);
     }
 
@@ -83,6 +85,7 @@ class RegistrationTermsAcceptanceTest extends TestCase
             'password_confirmation' => 'SecurePass123',
             'role' => 'companion_seeker',
             'accepted_terms' => '1',
+            'terms_version' => 'seeker-2026-11-18-v1',
         ]);
 
         $response->assertRedirect('/register');
@@ -91,7 +94,7 @@ class RegistrationTermsAcceptanceTest extends TestCase
         $this->assertDatabaseHas('users', [
             'national_code' => '0012345679',
             'mobile' => '09123456789',
-            'terms_version' => '2026-11-12-v1',
+            'terms_version' => 'seeker-2026-11-18-v1',
         ]);
 
         $this->assertNotNull(
