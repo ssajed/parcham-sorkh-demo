@@ -86,6 +86,6 @@ class CompanionProfileController extends Controller
         $user->account_approved_at = null;
         $user->save();
 
-        return back()->with('status', 'اطلاعات شما ثبت شد. به دلیل تغییر مشخصات خودرو، حساب برای بررسی مجدد مدیریت در وضعیت انتظار تأیید قرار گرفت.');
+        return view('companion-seeker.profile.helper', ['user' => $user])->with('status', 'اطلاعات شما ثبت شد. به دلیل تغییر مشخصات خودرو، حساب برای بررسی مجدد مدیریت در وضعیت انتظار تأیید قرار گرفت.');
     }
 }
