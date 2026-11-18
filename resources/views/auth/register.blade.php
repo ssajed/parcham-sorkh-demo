@@ -385,7 +385,6 @@
 
                 <img src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ" class="h-16 w-20 rounded-xl bg-white object-contain p-1 shadow-sm">
 
-                پرچم سرخ
             </a>
 
             <h1 class="mt-5 text-2xl font-black text-gray-900 sm:text-3xl">
