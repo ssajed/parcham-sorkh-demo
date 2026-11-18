@@ -13,11 +13,7 @@
         <div class="container header-container">
 
             <a href="#home" class="brand" aria-label="پرچم سرخ، صفحه اصلی">
-                <span class="brand-symbol" aria-hidden="true">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </span>
+                <img class="brand-logo" src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ">
 
                 <span class="brand-name">پرچم سرخ</span>
             </a>
