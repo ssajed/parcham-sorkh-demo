@@ -48,7 +48,7 @@ class RegisterController extends Controller
         }
 
         $user->terms_accepted_at = now();
-        $user->terms_version = '2026-11-12-v1';
+        $user->terms_version = $validated['terms_version'];
 
         $user->account_status = User::ACCOUNT_STATUS_PENDING;
         $user->account_approved_at = null;
