@@ -4,6 +4,7 @@ declare(strict_types=1);
 $pageTitle = isset($pageTitle) ? (string) $pageTitle : 'مدیریت سامانه';
 $currentPage = isset($currentPage) ? (string) $currentPage : '';
 $adminName = isset($adminName) ? (string) $adminName : 'مدیریت سامانه';
+$csrfToken = Csrf::token();
 
 $navigation = [
     ['key' => 'dashboard', 'label' => 'داشبورد', 'href' => '/admin/', 'icon' => '⌂', 'available' => true],
@@ -75,6 +76,10 @@ $navigation = [
             <div class="topbar-trailing">
                 <span class="environment-chip"><i></i> محیط توسعه</span>
                 <div class="admin-identity"><span class="identity-avatar">م</span><span><strong><?= admin_e($adminName) ?></strong><small>مدیر سامانه</small></span></div>
+                <form method="post" action="/auth/logout.php" class="admin-logout-form">
+                    <input type="hidden" name="_token" value="<?= admin_e($csrfToken) ?>">
+                    <button type="submit" class="admin-logout-button">خروج</button>
+                </form>
             </div>
         </header>
 
