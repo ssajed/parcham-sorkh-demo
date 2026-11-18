@@ -111,6 +111,13 @@ class RegisterRequest extends FormRequest
                 'between:1,4',
             ],
 
+            'vehicle_color' => [
+                Rule::requiredIf($isCompanionHelper),
+                Rule::prohibitedIf(!$isCompanionHelper),
+                'string',
+                'max:40',
+            ],
+
             'vehicle_model' => [
                 Rule::requiredIf($isCompanionHelper),
                 Rule::prohibitedIf(!$isCompanionHelper),
@@ -180,6 +187,9 @@ class RegisterRequest extends FormRequest
             'vehicle_capacity.between' => 'ظرفیت خودرو باید بین ۱ تا ۴ نفر باشد.',
             'vehicle_capacity.prohibited' => 'اطلاعات ظرفیت خودرو برای همراه‌جو نباید ارسال شود.',
 
+            'vehicle_color.required' => 'وارد کردن رنگ خودرو الزامی است.',
+            'vehicle_color.max' => 'رنگ خودرو نمی‌تواند بیشتر از ۴۰ نویسه باشد.',
+            'vehicle_color.prohibited' => 'اطلاعات خودرو برای همراه‌جو نباید ارسال شود.',
             'vehicle_model.required' => 'وارد کردن مدل خودرو الزامی است.',
             'vehicle_model.max' => 'مدل خودرو نمی‌تواند بیشتر از ۱۰۰ نویسه باشد.',
 
