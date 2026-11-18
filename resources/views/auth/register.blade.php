@@ -299,6 +299,17 @@
         line-height: 2;
     }
 
+    @media (max-width: 640px) {
+        .register-page { padding-top: 22px; padding-bottom: 28px; }
+        .register-page > .mx-auto { width: 100%; }
+        .register-card { padding: 18px !important; }
+        .role-card { min-width: 0; }
+        .register-input { min-height: 46px; font-size: 16px; }
+        .register-label { font-size: 13px; }
+        .vehicle-panel { padding: 12px; }
+        .iran-plate { max-width: 100%; }
+        .register-page .grid { min-width: 0; }
+    }
     @media (max-width: 480px) {
         .register-card {
             padding: 16px !important;
