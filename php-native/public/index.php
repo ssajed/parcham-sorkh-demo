@@ -25,6 +25,7 @@ function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES |
   <nav class="top-nav" aria-label="دسترسی سریع">
     <a href="./requests/index.php">پیش‌نمایش درخواست‌ها</a>
     <a href="./helper/requests.php">همراه‌یار شو</a>
+    <a href="./auth/login.php">ورود مدیریت</a>
   </nav>
   <a class="top-action" href="./auth/register.php">ثبت‌نام <span aria-hidden="true">←</span></a>
 </header>
