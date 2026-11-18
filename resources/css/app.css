@@ -1852,3 +1852,53 @@ svg {
 
 .brand-logo { display:block; width:112px; height:62px; object-fit:contain; flex:0 0 auto; }
 @media (max-width:760px) { .brand-logo { width:88px; height:54px; } }
+
+
+/* Responsive polish across authenticated and public pages. */
+:root {
+    --brand-primary: #a8172a;
+    --brand-primary-dark: #8f1424;
+    --brand-primary-soft: #fff4f5;
+    --brand-accent-green: #286c55;
+}
+:where(input, select, textarea, button) { max-width: 100%; }
+:where(input, select, textarea) { min-width: 0; }
+:where(button, a, input, select, textarea, summary):focus-visible {
+    outline: 3px solid rgb(197 34 56 / .28);
+    outline-offset: 2px;
+}
+:where(input, select, textarea) { scroll-margin-top: 24px; }
+img { height: auto; }
+main { min-width: 0; }
+@media (max-width: 760px) {
+    .brand { gap: 7px; }
+    .brand-logo { width: 76px; height: 48px; }
+    .brand-name { font-size: 15px; }
+    .mobile-nav { max-height: min(72vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+    .mobile-nav a, .mobile-nav button { min-height: 44px; }
+    main .max-w-3xl, main .max-w-4xl, main .max-w-5xl, main .max-w-6xl { max-width: 100%; }
+    main [class*="grid"] { min-width: 0; }
+    main input:not([type="checkbox"]):not([type="radio"]), main select, main textarea {
+        min-height: 46px;
+        font-size: 16px;
+    }
+    main button, main a.button, main [type="submit"] { min-height: 44px; }
+    main form.rounded-2xl, main form.rounded-3xl, main section.rounded-2xl, main section.rounded-3xl {
+        padding: 18px;
+    }
+    main .text-2xl { font-size: 1.35rem; line-height: 1.7; }
+    main .text-xl { font-size: 1.15rem; line-height: 1.7; }
+    main .flex.flex-wrap { row-gap: 12px; }
+    main table { min-width: 620px; }
+    main .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; }
+    .iran-plate { min-height: 76px; grid-template-columns: 52px minmax(0,1.25fr) minmax(36px,.55fr) minmax(0,1fr) 62px; border-width: 3px; }
+}
+@media (max-width: 420px) {
+    .brand-logo { width: 66px; height: 44px; }
+    .brand-name { font-size: 13px; }
+    .container { width: calc(100% - 24px); }
+    main .px-6, main .sm\\:px-8 { padding-inline: 14px; }
+    main .p-6, main .sm\\:p-8 { padding: 14px; }
+    main .gap-6 { gap: 14px; }
+    .iran-plate { grid-template-columns: 43px minmax(0,1.2fr) minmax(30px,.5fr) minmax(0,1fr) 52px; }
+}
