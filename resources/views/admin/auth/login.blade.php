@@ -79,8 +79,6 @@
             padding: 2px;
         }
 
-        
-
         .brand h1 {
             margin: 0;
             color: #8f1424;
