@@ -81,6 +81,12 @@ class RegisterRequest extends FormRequest
             ],
 
             'accepted_terms' => ['required', 'accepted'],
+            'terms_version' => [
+                'required',
+                Rule::in([
+                    $isCompanionHelper ? 'helper-2026-11-18-v1' : 'seeker-2026-11-18-v1',
+                ]),
+            ],
 
             'password' => [
                 'required',
@@ -158,7 +164,9 @@ class RegisterRequest extends FormRequest
             'mobile.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
 
             'accepted_terms.required' => 'برای ثبت‌نام باید قوانین و شرایط استفاده را بپذیرید.',
-            'accepted_terms.accepted' => 'برای ثبت‌نام باید قوانین و شرایط استفاده را تأیید کنید.',
+            'accepted_terms.accepted' => 'برای ثبت‌نام باید سند مربوط به نقش خود را تأیید کنید.',
+            'terms_version.required' => 'نسخه سند مربوط به نقش خود را انتخاب و تأیید کنید.',
+            'terms_version.in' => 'نسخه سند پذیرفته‌شده با نوع حساب شما مطابقت ندارد.',
 
             'password.required' => 'وارد کردن رمز عبور الزامی است.',
             'password.min' => 'رمز عبور باید حداقل ۸ نویسه باشد.',
