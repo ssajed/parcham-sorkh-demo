@@ -14,7 +14,8 @@ declare(strict_types=1);
  */
 $candidates = [
     dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'native_app',
-    dirname(__DIR__) . DIRECTORY_SEPARATOR,
+    __DIR__,
+    dirname(__DIR__),
 ];
 
 $bootstrapFile = null;
