@@ -2,8 +2,9 @@
 set -euo pipefail
 
 port=18765
+docroot="${DOCROOT:-php-native/public}"
 log_file="$(mktemp)"
-php -S "127.0.0.1:${port}" -t php-native/public >"$log_file" 2>&1 &
+php -S "127.0.0.1:${port}" -t "$docroot" >"$log_file" 2>&1 &
 server_pid=$!
 
 cleanup() {
