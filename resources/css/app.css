@@ -95,17 +95,17 @@
 ========================================= */
 
 :root {
-    --green-950: #102f28;
-    --green-900: #123c32;
-    --green-800: #1b5544;
-    --green-700: #286c55;
+    --green-950: #650d18;
+    --green-900: #8f1424;
+    --green-800: #a91b2c;
+    --green-700: #c12c3b;
 
-    --green-100: #e6efe8;
-    --green-50: #f3f7f3;
+    --green-100: #f8e7e9;
+    --green-50: #fff4f5;
 
-    --red-700: #b94e4a;
-    --red-600: #c85d59;
-    --red-100: #f7e8e6;
+    --red-700: #a8172a;
+    --red-600: #c52238;
+    --red-100: #f9e3e7;
 
     --gray-900: #26342d;
     --gray-700: #53635a;
@@ -124,8 +124,8 @@
     --radius-lg: 28px;
     --radius-xl: 36px;
 
-    --shadow-soft: 0 12px 36px rgba(16, 47, 40, 0.07);
-    --shadow-card: 0 8px 28px rgba(16, 47, 40, 0.045);
+    --shadow-soft: 0 12px 36px rgba(101, 13, 24, 0.08);
+    --shadow-card: 0 8px 28px rgba(101, 13, 24, 0.05);
 }
 
 
@@ -1828,4 +1828,24 @@ svg {
 @media (max-width: 1000px) and (min-width: 761px) {
     .header-container { gap: 14px; }
     .header-account-actions .button { padding-inline: 13px; }
+}
+
+
+/* Paracham Sorkh brand refresh: red is primary; green remains a supporting accent. */
+@layer utilities {
+    .bg-green-950 { background-color: #650d18 !important; }
+    .bg-green-900 { background-color: #8f1424 !important; }
+    .bg-green-800 { background-color: #a91b2c !important; }
+    .bg-green-700 { background-color: #c12c3b !important; }
+    .bg-green-100 { background-color: #f8e7e9 !important; }
+    .bg-green-50 { background-color: #fff4f5 !important; }
+    .text-green-950, .text-green-900, .text-green-800 { color: #8f1424 !important; }
+    .text-green-700 { color: #a91b2c !important; }
+    .border-green-200 { border-color: #f1cbd1 !important; }
+    .border-green-300 { border-color: #e8aeb8 !important; }
+    .hover\\:bg-green-800:hover { background-color: #a91b2c !important; }
+    .focus\\:border-green-700:focus { border-color: #c12c3b !important; }
+    .focus\\:ring-green-100:focus, .focus\\:ring-green-200:focus { --tw-ring-color: rgb(197 34 56 / .16) !important; }
+    .from-green-950 { --tw-gradient-from: #650d18 var(--tw-gradient-from-position) !important; }
+    .to-green-800 { --tw-gradient-to: #a91b2c var(--tw-gradient-to-position) !important; }
 }
