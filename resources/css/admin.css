@@ -1536,3 +1536,6 @@ body.admin-sidebar-open {
 
 .admin-brand-logo { width:112px; height:70px; }
 .admin-user-avatar { object-fit:contain; padding:3px; background:#fff; border:1px solid var(--admin-border); }
+
+.admin-brand-logo { width:112px; height:70px; }
+.admin-user-avatar { object-fit:contain; padding:3px; background:#fff; border:1px solid var(--admin-border); }
