@@ -41,12 +41,12 @@
 /* 2. Variables */
 
 :root {
-    --admin-green: #174b38;
-    --admin-green-dark: #103b2c;
-    --admin-green-light: #e9f2ed;
+    --admin-green: #a8172a;
+    --admin-green-dark: #760f1d;
+    --admin-green-light: #f9e8eb;
 
-    --admin-red: #c83232;
-    --admin-red-light: #fff0f0;
+    --admin-red: #c52238;
+    --admin-red-light: #fff0f2;
 
     --admin-blue: #3678b9;
     --admin-blue-light: #edf5fc;
@@ -69,7 +69,7 @@
     --admin-radius-md: 12px;
     --admin-radius-lg: 18px;
 
-    --admin-shadow: 0 4px 18px rgba(20, 50, 36, .045);
+    --admin-shadow: 0 4px 18px rgba(101, 13, 24, .06);
     --admin-transition: 180ms ease;
 }
 
@@ -1502,4 +1502,34 @@ body.admin-sidebar-open {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
     }
+}
+
+
+/* Responsive finishing rules for every admin screen. */
+.admin-brand-logo { display:block; width:94px; height:54px; object-fit:contain; border-radius:8px; background:#fff; padding:3px; }
+.admin-sidebar { overscroll-behavior: contain; }
+.admin-content, .admin-main, .admin-panel, .admin-table-wrapper { min-width:0; }
+.admin-table-wrapper, .admin-table-scroll { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+.admin-table { min-width:640px; }
+.admin-button, .admin-menu-toggle, .admin-sidebar-close { min-height:42px; }
+.admin-form-control { min-width:0; max-width:100%; }
+@media (max-width:760px) {
+    .admin-brand-logo { width:82px; height:48px; }
+    .admin-sidebar { max-height:100dvh; overflow-y:auto; }
+    .admin-content { width:100%; }
+    .admin-panel, .admin-filter-panel { min-width:0; }
+    .admin-panel-header { flex-wrap:wrap; gap:10px; }
+    .admin-table-wrapper, .admin-table-scroll { margin-inline:-2px; }
+    .admin-pagination-links { max-width:100%; flex-wrap:wrap; }
+    .admin-footer { gap:6px; }
+}
+@media (max-width:480px) {
+    .admin-topbar { gap:8px; }
+    .admin-breadcrumb { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .admin-menu-toggle { flex:0 0 42px; }
+    .admin-user-avatar { flex:0 0 36px; }
+    .admin-content { padding-inline:12px; }
+    .admin-panel { border-radius:12px; }
+    .admin-filter-panel { padding:13px; }
+    .admin-pagination-links a, .admin-pagination-links span { min-width:34px; }
 }
