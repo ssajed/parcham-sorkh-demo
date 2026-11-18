@@ -6,7 +6,7 @@
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('icons/icon-192.svg') }}" type="image/svg+xml">
 
-    <meta name="theme-color" content="#123d32">
+    <meta name="theme-color" content="#8f1424">
     <meta name="description" content="پنل مدیریت سامانه پرچم سرخ">
 
     <title>
@@ -43,9 +43,7 @@
 
                 <a href="{{ url('/admin') }}" class="admin-brand">
 
-                    <span class="admin-brand-mark" aria-hidden="true">
-                        پ
-                    </span>
+                    <img class="admin-brand-logo" src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ">
 
                     <span class="admin-brand-text">
                         <strong>پرچم سرخ</strong>
@@ -236,12 +234,7 @@
 
                     <div class="admin-user">
 
-                        <div
-                            class="admin-user-avatar"
-                            aria-hidden="true"
-                        >
-                            پ
-                        </div>
+                        <img class="admin-user-avatar" src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="">
 
                         <div class="admin-user-info">
                             <strong>{{ auth()->user()?->name ?: 'مدیر سامانه' }}</strong>
