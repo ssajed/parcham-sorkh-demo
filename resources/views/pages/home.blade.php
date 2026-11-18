@@ -15,7 +15,6 @@
             <a href="#home" class="brand" aria-label="پرچم سرخ، صفحه اصلی">
                 <img class="brand-logo" src="{{ asset('images/parcham-sorkh-logo.svg') }}" alt="لوگوی پرچم سرخ">
 
-                <span class="brand-name">پرچم سرخ</span>
             </a>
 
             {{-- Desktop Navigation --}}
