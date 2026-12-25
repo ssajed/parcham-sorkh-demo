@@ -1,0 +1,42 @@
+﻿# Environment and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+**/config/melipayamak.php
+**/config/*secret*
+**/config/*credential*
+**/config/*private-key*
+
+# User uploaded private content
+**/uploads/avatars/*
+!**/uploads/avatars/.htaccess
+
+# Local backups
+*.backup
+*.backup.*
+*.before-local-path
+*.bak
+*.old
+*.orig
+
+# Logs and temporary files
+*.log
+*.tmp
+*.cache
+.DS_Store
+Thumbs.db
+
+# Local development
+.idea/
+.vscode/
+.phpunit.cache/
+.phpstan/
+.php-cs-fixer.cache
+
+# Database dumps and private exports
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite3
+
