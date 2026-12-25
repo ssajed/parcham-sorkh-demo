@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c91520">
+    <meta name="description" content="دانلود برنامه پرچم سرخ؛ همراهی داوطلبانه، با احترام و اعتماد">
+    <title>دانلود برنامه پرچم سرخ</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+            background: #f5f6f8;
+            color: #252525;
+            line-height: 1.9;
+        }
+        a { text-decoration: none; }
+        .top-line {
+            height: 6px;
+            background: linear-gradient(90deg, #178447 50%, #c91520 50%);
+        }
+        .container { width: min(100% - 32px, 1000px); margin: auto; }
+        .site-header { background: #fff; border-bottom: 1px solid #eceef0; box-shadow: 0 3px 16px rgba(0,0,0,.035); }
+        .site-header-inner { width: min(100% - 32px, 1100px); min-height: 76px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .brand { display: inline-flex; align-items: center; gap: 11px; color: #252525; }
+        .brand-mark { width: 39px; height: 39px; border-radius: 12px; background: #c91520; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+        .brand-mark i { display: block; width: 4px; height: 18px; border-radius: 5px; background: #fff; transform: skew(-18deg); }
+        .brand-copy strong { display: block; color: #a8172a; font-size: 17px; line-height: 1.4; }
+        .brand-copy small { display: block; color: #777; font-size: 10px; }
+        .header-links { display: flex; align-items: center; gap: 18px; font-size: 13px; font-weight: 600; }
+        .header-links a { color: #555; }
+        .header-links a:hover { color: #c91520; }
+        .header-action { background: #c91520; color: #fff !important; padding: 8px 15px; border-radius: 10px; }
+        header.page-heading { text-align: center; padding: 38px 15px 25px; }
+        .logo {
+            width: 115px; height: 115px; margin: 0 auto 15px;
+            border-radius: 28px; background: white;
+            display: block; object-fit: contain;
+            box-shadow: 0 8px 30px rgba(0,0,0,.08);
+        }
+        h1 { color: #c91520; font-size: clamp(25px, 5vw, 36px); margin: 8px 0; font-weight: 800; }
+        .subtitle { color: #666; font-size: 15px; margin: 0; }
+        .hero {
+            background: white; border-radius: 24px; padding: 35px 25px;
+            text-align: center; box-shadow: 0 8px 35px rgba(0,0,0,.05);
+            margin-bottom: 25px;
+        }
+        .hero h2 { font-size: 22px; margin: 0 0 12px; }
+        .hero p { color: #666; max-width: 700px; margin: auto; }
+        .section-title { text-align: center; font-size: 22px; margin: 35px 0 20px; }
+        .download-options {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;
+        }
+        .download-card {
+            background: white; border-radius: 20px; padding: 25px 20px;
+            text-align: center; box-shadow: 0 6px 25px rgba(0,0,0,.05);
+        }
+        .download-icon { font-size: 38px; margin-bottom: 8px; }
+        .download-card h3 { margin: 5px 0; font-size: 19px; }
+        .download-card p { color: #777; font-size: 13px; margin: 5px 0 18px; }
+        .download-button {
+            display: block; padding: 13px 15px; border-radius: 12px;
+            font-weight: 700; transition: .2s;
+        }
+        .direct { background: #c91520; color: white; }
+        .direct:hover { background: #a90f19; }
+        .bazaar { background: #178447; color: white; }
+        .bazaar:hover { background: #116b38; }
+        .qr-section {
+            background: white; border-radius: 22px; padding: 30px 20px;
+            text-align: center; max-width: 430px; margin: 35px auto;
+            box-shadow: 0 6px 25px rgba(0,0,0,.05);
+        }
+        .qr-section h2 { margin: 0 0 8px; font-size: 21px; }
+        .qr-section p { color: #666; font-size: 14px; }
+        .qr-image {
+            width: 230px; height: 230px; max-width: 100%; object-fit: contain;
+            display: block; margin: 20px auto; padding: 10px;
+            border: 1px solid #eee; border-radius: 15px;
+        }
+        .site-address {
+            direction: ltr; display: inline-block; background: #f3f4f6;
+            padding: 8px 15px; border-radius: 9px; font-size: 13px;
+            color: #c91520; word-break: break-all;
+        }
+        .features {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px; margin: 25px 0 40px;
+        }
+        .feature { background: white; padding: 20px; border-radius: 16px; text-align: center; }
+        .feature strong { display: block; margin-bottom: 5px; }
+        .feature p { margin: 0; font-size: 13px; color: #777; }
+        .install-help {
+            background: #eaf5ee; border: 1px solid #d5eadc;
+            border-radius: 18px; padding: 22px; margin-bottom: 30px;
+        }
+        .install-help h3 { color: #167640; margin: 0 0 10px; }
+        .install-help p { margin: 5px 0; font-size: 14px; }
+        .support { text-align: center; padding: 25px 15px 40px; }
+        .support a {
+            display: inline-block; background: #178447; color: white;
+            padding: 10px 25px; border-radius: 12px; margin-top: 10px;
+        }
+        .site-footer { margin-top: 35px; background: #252525; color: #ddd; padding: 28px 16px 20px; font-size: 13px; }
+        .footer-inner { width: min(100%, 1000px); margin: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+        .footer-brand { color: #fff; font-size: 19px; font-weight: 800; }
+        .footer-tagline { color: #c8c8c8; }
+        .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+        .site-footer a { color: #fff; }
+        .footer-bottom { width: min(100%, 1000px); margin: 20px auto 0; padding-top: 14px; border-top: 1px solid #444; text-align: center; color: #aaa; font-size: 11px; }
+        .enamad-seal { width: 105px; margin: 16px auto 0; text-align: center; }
+        .enamad-seal img { max-width: 100%; height: auto; }
+        @media(max-width: 480px) {
+            .site-header-inner { min-height: 68px; }
+            .header-links { gap: 9px; font-size: 11px; }
+            .header-links a:not(.header-action) { display: none; }
+            header.page-heading { padding-top: 28px; }
+            .footer-inner { justify-content: center; text-align: center; }
+            .footer-links { justify-content: center; }
+            .hero { padding: 25px 18px; }
+            .qr-section { padding: 25px 15px; }
+        }
+    </style>
+</head>
+<body>
+<div class="top-line"></div>
+<div class="site-header">
+    <div class="site-header-inner">
+        <a class="brand" href="/" aria-label="صفحه اصلی پرچم سرخ">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="brand-copy"><strong>پرچم سرخ</strong><small>سامانه همراهی داوطلبانه</small></span>
+        </a>
+        <nav class="header-links" aria-label="دسترسی سریع">
+            <a href="/">صفحه اصلی</a>
+            <a href="/contact.php">تماس با ما</a>
+            <a class="header-action" href="/auth/login.php">ورود کاربران</a>
+        </nav>
+    </div>
+</div>
+<header class="page-heading">
+    <img class="logo"
+         src="https://parchamesorkh.ir/downloads/index_files/image001.png"
+         alt="لوگوی پرچم سرخ"
+         width="115" height="115">
+    <h1>پرچم سرخ</h1>
+    <p class="subtitle">با هم، هم‌مسیر می‌شویم</p>
+</header>
+<main class="container">
+    <section class="hero">
+        <h2>همراهی داوطلبانه، با احترام و اعتماد</h2>
+        <p>با نصب برنامه پرچم سرخ می‌توانید به جمع همراه‌جویان و همراه‌یاران بپیوندید و در مسیرهای روزمره، همراه یکدیگر باشید.</p>
+    </section>
+
+    <h2 class="section-title">دریافت برنامه پرچم سرخ</h2>
+    <section class="download-options">
+        <div class="download-card">
+            <div class="download-icon">📥</div>
+            <h3>دانلود مستقیم</h3>
+            <p>دریافت و نصب مستقیم برنامه پرچم سرخ</p>
+            <a class="download-button direct" href="/downloads/parchamesorkh-v1.0.0-1.apk" download>دانلود مستقیم برنامه</a>
+        </div>
+        <div class="download-card">
+            <div class="download-icon">🛍️</div>
+            <h3>دانلود از بازار</h3>
+            <p>دریافت و نصب نسخه رسمی پرچم سرخ از کافه‌بازار</p>
+            <a class="download-button bazaar" href="https://cafebazaar.ir/app/com.htmlapp.parchamesorkh.hqgp" target="_blank" rel="noopener noreferrer">دریافت از کافه‌بازار</a>
+        </div>
+    </section>
+
+    <section class="qr-section">
+        <h2>دانلود با QR Code</h2>
+        <p>دوربین گوشی خود را مقابل کد زیر بگیرید تا مستقیماً وارد صفحه دانلود برنامه شوید.</p>
+        <img class="qr-image"
+             src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;data=https%3A%2F%2Fparchamesorkh.ir%2Fdownloads%2F"
+             alt="QR Code صفحه دانلود پرچم سرخ" loading="lazy">
+        <div class="site-address">https://parchamesorkh.ir/downloads/</div>
+    </section>
+
+    <h2 class="section-title">چرا پرچم سرخ؟</h2>
+    <section class="features">
+        <div class="feature"><strong>🤝 همراهی داوطلبانه</strong><p>کمک به یکدیگر در مسیرهای روزمره</p></div>
+        <div class="feature"><strong>🛡️ احترام و اعتماد</strong><p>محیطی مبتنی بر احترام متقابل</p></div>
+        <div class="feature"><strong>📱 دسترسی آسان</strong><p>مدیریت درخواست‌ها و همراهی‌ها از طریق برنامه</p></div>
+    </section>
+
+    <section class="install-help">
+        <h3>راهنمای نصب برنامه</h3>
+        <p>۱. روی دکمه دانلود مستقیم بزنید.</p>
+        <p>۲. پس از دریافت فایل، آن را باز کنید.</p>
+        <p>۳. در صورت نمایش پیام امنیتی، اجازه نصب از این منبع را فعال کنید.</p>
+        <p>۴. نصب را تکمیل کنید و وارد برنامه شوید.</p>
+    </section>
+
+    <section class="support">
+        <h3>نیاز به راهنمایی دارید؟</h3>
+        <p>برای ارتباط با پشتیبانی پرچم سرخ از طریق لینک زیر اقدام کنید.</p>
+        <a href="/contact.php">تماس با پشتیبانی</a>
+    </section>
+</main>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <a class="footer-brand" href="/">پرچم سرخ</a>
+        <span class="footer-tagline">با هم، هم‌مسیر می‌شویم؛ همراهی داوطلبانه، با احترام و اعتماد</span>
+        <nav class="footer-links" aria-label="پیوندهای پایانی">
+            <a href="/">صفحه اصلی</a>
+            <a href="/contact.php">تماس با پشتیبان</a>
+        </nav>
+    </div>
+    <div class="enamad-seal">
+        <a referrerpolicy="origin" target="_blank" rel="noopener" href="https://trustseal.enamad.ir/?id=8757276&amp;Code=183N8nqoRrW88Sok7VzVbFXGeFG795AU">
+            <img referrerpolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8757276&amp;Code=183N8nqoRrW88Sok7VzVbFXGeFG795AU" alt="نماد اعتماد الکترونیکی پرچم سرخ" loading="lazy">
+        </a>
+    </div>
+    <div class="footer-bottom">تمام حقوق برای پرچم سرخ محفوظ است.</div>
+</footer>
+</body>
+</html>

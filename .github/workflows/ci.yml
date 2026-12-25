@@ -1,0 +1,89 @@
+name: Native PHP CI
+on:
+  push:
+    branches: [main]
+    paths: ['php-native/**','.github/workflows/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: parcham_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_TIMEZONE: Asia/Tehran
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: parcham_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      DB_TIMEZONE: "+03:30"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring,pdo,pdo_mysql,curl,openssl
+          coverage: none
+      - name: PHP syntax
+        run: find php-native -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Prepare isolated test database
+        run: mysql --host=127.0.0.1 --user=root --password=root parcham_test < php-native/database/schema.mysql.sql
+      - name: Native unit smoke tests
+        run: php php-native/tests/smoke.php
+      - name: Native database integration tests
+        run: php php-native/tests/integration.php
+      - name: HTTP smoke tests
+        run: bash php-native/tests/http-smoke.sh
+
+  mariadb-migration:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: parcham_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_TIMEZONE: Asia/Tehran
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: parcham_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      DB_TIMEZONE: "+03:30"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring,pdo,pdo_mysql,curl,openssl
+          coverage: none
+      - name: Prepare isolated MariaDB test database
+        run: mysql --host=127.0.0.1 --user=root --password=root parcham_test < php-native/database/schema.mysql.sql
+      - name: Apply gender migration on MariaDB 10.6
+        run: mysql --host=127.0.0.1 --user=root --password=root parcham_test < php-native/database/migrations/20261205_add_gender_preferences.sql
+      - name: Native database integration tests on migrated MariaDB
+        run: php php-native/tests/integration.php

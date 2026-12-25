@@ -1,0 +1,17 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep legacy/private folders inaccessible if an earlier deployment left them
+    # inside public_html. The Native application must live outside the document root.
+    RewriteRule ^(?:app|config|database|tests)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:\.env(?:$|\.)|README\.md$|_app-bootstrap\.php$) - [F,L,NC]
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule \.(?:env|log|sql|bak|old|zip)$ - [F,L,NC]
+</IfModule>
+
+<FilesMatch "^(?:\.env(?:\..*)?|README\.md|_app-bootstrap\.php)$">
+    Require all denied
+</FilesMatch>

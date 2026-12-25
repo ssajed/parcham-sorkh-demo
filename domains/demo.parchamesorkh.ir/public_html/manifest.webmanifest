@@ -1,0 +1,88 @@
+{
+  "id": "/index.php",
+  "name": "پرچم سرخ",
+  "short_name": "پرچم سرخ",
+  "description": "اپلیکیشن همراهی داوطلبانه",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/index.php",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#f5f6f5",
+  "theme_color": "#a8172a",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "درخواست‌های من",
+      "short_name": "درخواست‌ها",
+      "url": "/requests/index.php",
+      "icons": [
+        {
+          "src": "/assets/icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "ثبت درخواست همراهی",
+      "short_name": "درخواست جدید",
+      "url": "/requests/create.php",
+      "icons": [
+        {
+          "src": "/assets/icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "درخواست‌های قابل همراهی",
+      "short_name": "همراه‌یار",
+      "url": "/helper/requests.php",
+      "icons": [
+        {
+          "src": "/assets/icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}

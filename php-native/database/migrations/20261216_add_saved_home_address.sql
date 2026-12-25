@@ -1,0 +1,4 @@
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS home_address VARCHAR(255) NULL AFTER national_code,
+    ADD COLUMN IF NOT EXISTS home_lat DECIMAL(10,7) NULL AFTER home_address,
+    ADD COLUMN IF NOT EXISTS home_lng DECIMAL(10,7) NULL AFTER home_lat;

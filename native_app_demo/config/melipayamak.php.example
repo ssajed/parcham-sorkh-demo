@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * نمونه امن اتصال OTP ملی‌پیامک
+ *
+ * 1) این فایل را در همین مسیر با نام melipayamak.php کپی کنید.
+ * 2) فقط در فایل melipayamak.php محلی، URL جدیدی را که پس از ابطال URL قبلی
+ *    از کنسول ملی‌پیامک می‌گیرید، جایگزین مقدار زیر کنید.
+ * 3) فایل melipayamak.php در .gitignore قرار دارد و نباید در Git ثبت شود.
+ *
+ * این نمونه بر اساس کد اختصاصی ارائه‌شده در کنسول ملی‌پیامک تنظیم شده است.
+ */
+
+const MELIPAYAMAK_OTP_URL = 'https://console.melipayamak.com/api/send/otp/PUT_NEW_TOKEN_HERE';
+
+/**
+ * درخواست ارسال OTP را برای یک شماره موبایل ثبت می‌کند.
+ *
+ * @return array{code:string,status?:string}
+ */
+function melipayamak_send_otp(string $mobile): array
+{
+    if (!preg_match('/^09[0-9]{9}$/', $mobile)) {
+        throw new InvalidArgumentException('شماره موبایل معتبر نیست.');
+    }
+
+    $payload = json_encode(
+        ['to' => $mobile],
+        JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+    );
+
+    $ch = curl_init(MELIPAYAMAK_OTP_URL);
+    if ($ch === false) {
+        throw new RuntimeException('امکان راه‌اندازی اتصال cURL وجود ندارد.');
+    }
+
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Accept: application/json',
+        ],
+    ]);
+
+    $responseBody = curl_exec($ch);
+    $curlError = curl_error($ch);
+    $httpStatus = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($responseBody === false) {
+        throw new RuntimeException('خطا در ارتباط با ملی‌پیامک: ' . $curlError);
+    }
+
+    if ($httpStatus < 200 || $httpStatus >= 300) {
+        throw new RuntimeException('پاسخ ناموفق از ملی‌پیامک. HTTP: ' . $httpStatus);
+    }
+
+    $response = json_decode($responseBody, true);
+    if (!is_array($response)) {
+        throw new RuntimeException('پاسخ ملی‌پیامک JSON معتبر نیست.');
+    }
+
+    if (!isset($response['code']) || !is_string($response['code']) || $response['code'] === '') {
+        $status = isset($response['status']) && is_string($response['status'])
+            ? $response['status']
+            : 'پاسخ سرویس فاقد کد تأیید است.';
+        throw new RuntimeException($status);
+    }
+
+    return [
+        'code' => $response['code'],
+        'status' => isset($response['status']) && is_string($response['status'])
+            ? $response['status']
+            : '',
+    ];
+}

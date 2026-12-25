@@ -1,0 +1,50 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+php-native/.env
+php-native/.env.*
+!php-native/.env.example
+php-native/config/melipayamak.php
+
+# Runtime and local artifacts
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+backups/
+
+# Production private configuration
+native_app/.env
+native_app/.env.*
+!native_app/.env.example
+native_app/config/melipayamak.php
+
+# User uploaded private data
+domains/parchamesorkh.ir/public_html/uploads/avatars/*
+!domains/parchamesorkh.ir/public_html/uploads/avatars/.htaccess
+
+# Backup and deployment artifacts
+*.backup
+*.backup-*
+domains/parchamesorkh.ir/public_html/downloads/backup.html
+
+# APK distribution files
+*.apk
+
+# Demo private configuration
+native_app_demo/.env
+native_app_demo/.env.*
+!native_app_demo/.env.example
+native_app_demo/config/melipayamak.php
+
+# Demo user uploaded private data
+domains/demo.parchamesorkh.ir/public_html/uploads/avatars/*
+!domains/demo.parchamesorkh.ir/public_html/uploads/avatars/.htaccess
+
+# Demo backup artifacts
+domains/demo.parchamesorkh.ir/public_html/assets/js/app-shell.js.backup
+domains/demo.parchamesorkh.ir/public_html/downloads/backup.html
+
+domains/demo.parchamesorkh.ir/public_html/45653518.txt
