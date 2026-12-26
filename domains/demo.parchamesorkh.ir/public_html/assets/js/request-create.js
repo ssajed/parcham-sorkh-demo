@@ -85,11 +85,16 @@ function validateCurrentStep() {
             return false;
         }
         field(direction + '_time').value = time24;
-        const today = new Date();
-        const departure = new Date(today.getFullYear(), today.getMonth(), today.getDate(), Number(time24.slice(0,2)), Number(time24.slice(3,5)));
-        if (departure <= new Date(Date.now() + 30 * 60 * 1000)) {
+        const tehranParts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        }).formatToParts(new Date());
+        const tehranHour = Number(tehranParts.find(part => part.type === 'hour')?.value || 0);
+        const tehranMinute = Number(tehranParts.find(part => part.type === 'minute')?.value || 0);
+        const nowMinutes = tehranHour * 60 + tehranMinute;
+        const departureMinutes = Number(time24.slice(0,2)) * 60 + Number(time24.slice(3,5));
+        if (departureMinutes <= nowMinutes + 30) {
             field(direction + '_time_display').focus();
-            showAlert('ساعت حرکت باید دست‌کم ۳۰ دقیقه بعد از زمان ثبت درخواست باشد.');
+            showAlert('ساعت حرکت باید دست‌کم ۳۰ دقیقه بعد از زمان تهران باشد.');
             return false;
         }
     }
