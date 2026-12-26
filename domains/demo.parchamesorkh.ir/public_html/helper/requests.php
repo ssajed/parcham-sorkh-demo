@@ -26,7 +26,7 @@ if (!$helperContractAccepted) {
  <h1>متن توافق‌نامه در دسترس نیست</h1><p>در حال حاضر توافق‌نامه فعال همراه‌یار ثبت نشده است. لطفاً با مدیریت سامانه تماس بگیر.</p>
  <?php endif; ?>
  <a class="logout" href="../auth/logout.php">خروج از حساب</a>
- </main><script src="/assets/js/fa-date-time.js"></script>
+ </main><script src="/assets/js/fa-date-time.js?v=20261226-jalali-helper-r1"></script>
 <script>
 document.querySelectorAll('.departure-time, .jalali-date-time').forEach(function(node){
  const raw=node.dataset.value||'';
@@ -137,7 +137,7 @@ $completedQ->execute([$uid]);$completedAgreements=$completedQ->fetchAll();
 </fieldset><label>نظر اختیاری<input name="comment" maxlength="1000"></label><button type="submit">ثبت امتیاز همراه‌جو</button></form><?php endif;?></article><?php endforeach;?>
 <?php if(!$completedAgreements):?><p>همراهی پایان‌یافته‌ای برای امتیازدهی باقی نمانده است.</p><?php endif;?></section>
 <aside class="safety-note"><strong>یادآوری مهم</strong><p>با انتخاب «پذیرش درخواست»، توافق فوراً ثبت می‌شود و گفت‌وگوی خصوصی برای هماهنگی فعال خواهد شد. پرداخت اجباری ممنوع است.</p></aside></main></div><script type="application/json" id="app-notifications"><?=json_encode($bellNotifications,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT)?></script><script src="/assets/js/chat-live.js?v=20261202-live-chat-r1" defer></script><script src="/assets/js/app-shell.js?v=20261202-user-profile-r2" defer></script>
-<script src="/assets/js/fa-date-time.js"></script>
+<script src="/assets/js/fa-date-time.js?v=20261226-jalali-helper-r1"></script>
 <script>
 document.querySelectorAll('.departure-time, .jalali-date-time').forEach(function(node){
  const raw=node.dataset.value||'';
