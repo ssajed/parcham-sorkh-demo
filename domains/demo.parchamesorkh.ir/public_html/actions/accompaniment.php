@@ -60,7 +60,18 @@ try {
    $back('امضای توافق‌نامه همکاری با موفقیت ثبت شد. اکنون می‌توانی درخواست همراهی را بپذیری.','success');
   case 'accept':
    Auth::requireApproved(); if(!Auth::hasRole('helper'))throw new DomainException('این عملیات فقط برای همراه‌یار مجاز است.');
-   $service->acceptRequest($userId,(int)Http::postString('movement_id',20),(int)Http::postString('vehicle_id',20));
+   $movementId=(int)Http::postString('movement_id',20);
+   $service->acceptRequest($userId,$movementId,(int)Http::postString('vehicle_id',20));
+   try {
+    $notifySms=Database::connection()->prepare("SELECT requester.mobile, CONCAT(helper.first_name,' ',helper.last_name) AS helper_name FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id JOIN users requester ON requester.id=r.requester_id JOIN users helper ON helper.id=? WHERE m.id=? LIMIT 1");
+    $notifySms->execute([$userId,$movementId]);
+    $smsTarget=$notifySms->fetch(PDO::FETCH_ASSOC);
+    if(is_array($smsTarget) && MobileNumber::isValid((string)$smsTarget['mobile'])) {
+     SmsGatewayFactory::make()->sendPattern((string)$smsTarget['mobile'],624679,[(string)$smsTarget['helper_name']]);
+    }
+   } catch(Throwable $smsException) {
+    error_log('[Paracham Sorkh] Helper acceptance SMS failed: '.$smsException->getMessage());
+   }
    $back('درخواست را پذیرفتی؛ توافق و گفت‌وگوی دونفره فعال شد.','success');
   case 'confirm':
    Auth::requireApproved(); if(!Auth::hasRole('seeker'))throw new DomainException('این عملیات فقط برای همراه‌جو مجاز است.');

@@ -97,6 +97,13 @@ $role = $pdo->prepare(
 $role->execute([$users[0], 'seeker']);
 $role->execute([$users[1], 'helper']);
 
+$contract = $pdo->prepare("SELECT id FROM legal_documents WHERE document_key='helper_contract' AND is_active=1 ORDER BY id DESC LIMIT 1");
+$contract->execute();
+$contractId = (int) $contract->fetchColumn();
+check($contractId > 0, 'The active helper contract fixture is missing.');
+$pdo->prepare('INSERT IGNORE INTO user_legal_acceptances(user_id, legal_document_id, accepted_at) VALUES (?, ?, NOW())')
+    ->execute([$users[1], $contractId]);
+
 $vehicle = $pdo->prepare("
     INSERT INTO user_vehicles (
         user_id,

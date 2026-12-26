@@ -120,6 +120,18 @@ if (Http::method() === 'POST') {
                 ],
             ]);
 
+            // Notify the administrator after the account is committed; SMS failure must not undo registration.
+            $adminMobile = MobileNumber::normalize((string) app_env('SMS_ADMIN_MOBILE', ''));
+            if (MobileNumber::isValid($adminMobile)) {
+                try {
+                    SmsGatewayFactory::make()->sendPattern($adminMobile, 624677, [$mobile]);
+                } catch (Throwable $smsException) {
+                    error_log('[Paracham Sorkh] Admin registration SMS failed: ' . $smsException->getMessage());
+                }
+            } else {
+                error_log('[Paracham Sorkh] Admin registration SMS skipped: SMS_ADMIN_MOBILE is missing or invalid.');
+            }
+
             unset(
                 $_SESSION['registration_mobile'],
                 $_SESSION['registration_expires_at'],
