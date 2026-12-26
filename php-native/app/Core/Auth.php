@@ -93,6 +93,35 @@ final class Auth
         return (bool) $statement->fetchColumn();
     }
 
+    /** Return all completed agreements that this user has not reviewed yet. */
+    public static function pendingReviews(): array
+    {
+        $userId = self::id();
+        if ($userId === null) return [];
+
+        $statement = Database::connection()->prepare(
+            "SELECT a.id, a.requester_id, a.helper_id, a.completed_at,
+                    m.origin_label, m.destination_label, r.request_code,
+                    CASE WHEN a.requester_id = ? THEN 'seeker' ELSE 'helper' END AS reviewer_role,
+                    CASE WHEN a.requester_id = ? THEN CONCAT(h.first_name, ' ', h.last_name)
+                         ELSE CONCAT(s.first_name, ' ', s.last_name) END AS reviewee_name
+             FROM accompaniment_agreements a
+             INNER JOIN accompaniment_movements m ON m.id = a.movement_id
+             INNER JOIN accompaniment_requests r ON r.id = m.request_id
+             INNER JOIN users s ON s.id = a.requester_id
+             INNER JOIN users h ON h.id = a.helper_id
+             WHERE a.status = 'completed'
+               AND ((a.requester_id = ? AND NOT EXISTS (
+                        SELECT 1 FROM accompaniment_reviews ar WHERE ar.agreement_id = a.id AND ar.reviewer_id = ?
+                    )) OR (a.helper_id = ? AND NOT EXISTS (
+                        SELECT 1 FROM accompaniment_reviews ar WHERE ar.agreement_id = a.id AND ar.reviewer_id = ?
+                    )))
+             ORDER BY a.completed_at ASC, a.id ASC"
+        );
+        $statement->execute([$userId, $userId, $userId, $userId, $userId, $userId]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public static function hasRole(string $roleKey): bool
     {
         return $roleKey !== '' && in_array($roleKey, self::roles(), true);
