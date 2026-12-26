@@ -41,3 +41,18 @@ try {
     http_response_code(503);
     exit('سرویس در حال حاضر در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.');
 }
+
+// Block all signed-in areas until every completed trip has been reviewed.
+if (Auth::check()) {
+    $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+    $requestPath = is_string($requestPath) ? $requestPath : '/';
+    $isReviewPage = $requestPath === '/reviews/pending.php';
+    $isReviewSubmission = $requestPath === '/actions/accompaniment.php'
+        && strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST'
+        && (($_POST['action'] ?? '') === 'review');
+    $isLogout = $requestPath === '/auth/logout.php';
+
+    if (!$isReviewPage && !$isReviewSubmission && !$isLogout && Auth::pendingReviews() !== []) {
+        Http::redirect('/reviews/pending.php');
+    }
+}
