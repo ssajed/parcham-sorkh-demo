@@ -16,6 +16,7 @@ if(Http::method()==='POST'){
  else{try{$q=Database::connection()->prepare('SELECT id,password_hash,account_status,blocked_at FROM users WHERE mobile=? LIMIT 1');$q->execute([$mobile]);$u=$q->fetch();
  if(!$u||!password_verify($password,(string)$u['password_hash'])){$error='شماره موبایل یا رمز عبور صحیح نیست.';$attempts[]=$now;}
  elseif($u['blocked_at']!==null)$error='دسترسی این حساب مسدود شده است.';
+ elseif($u['account_status']==='suspended'){Auth::login((int)$u['id']);unset($_SESSION['login_attempts']);Http::redirect('/profile/index.php?suspended=1');}
  elseif($u['account_status']!=='approved')$error='حساب هنوز توسط مدیریت تأیید نشده است.';
  else{Auth::login((int)$u['id']);unset($_SESSION['login_attempts']);if(Auth::hasRole('admin'))Http::redirect('/admin/');if(Auth::hasRole('helper')||Auth::hasRole('seeker'))Http::redirect('/index.php');Auth::logout();$error='برای حساب تو نقشی فعال نیست.';}
  }catch(Throwable $ex){error_log('[Paracham] login failed: '.$ex->getMessage());$error='ورود در حال حاضر ممکن نیست.';}}

@@ -127,7 +127,9 @@ $pdo->prepare("
 ")->execute([$users[1], $vehicleId]);
 
 $service = new AccompanimentService();
-$departure = (new DateTimeImmutable('+2 days'))->format('Y-m-d');
+$departure = (new DateTimeImmutable('today'))->format('Y-m-d');
+putenv('APP_TEST_NOW=' . $departure . ' 18:00:00');
+$testDepartureTime = '22:00';
 
 $movement = [
     'direction' => 'out',
@@ -138,7 +140,7 @@ $movement = [
     'destination_lat' => 38.2413,
     'destination_lng' => 48.2897,
     'departure_date' => $departure,
-    'departure_time' => '10:00',
+    'departure_time' => $testDepartureTime,
     'people_count' => 2,
     'desired_companion_gender' => 'any',
 ];
@@ -198,7 +200,7 @@ $blocked = false;
 
 try {
     $blockedMovement = $movement;
-    $blockedMovement['departure_time'] = '11:00';
+    $blockedMovement['departure_time'] = $testDepartureTime;
     $blockedMovement['people_count'] = 1;
 
     $service->createRequest($users[0], [
@@ -262,7 +264,7 @@ check(
 );
 
 $nextMovement = $movement;
-$nextMovement['departure_time'] = '12:00';
+$nextMovement['departure_time'] = $testDepartureTime;
 $nextMovement['people_count'] = 1;
 
 $nextRequestId = $service->createRequest($users[0], [

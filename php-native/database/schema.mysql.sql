@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     last_name VARCHAR(100) NOT NULL,
     avatar_path VARCHAR(255) NULL,
     password_hash VARCHAR(255) NOT NULL,
-    account_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+    account_status ENUM('pending','approved','rejected','suspended','blocked') NOT NULL DEFAULT 'pending',
     blocked_at DATETIME NULL,
     blocked_until DATETIME NULL,
     blocked_reason VARCHAR(500) NULL,
@@ -263,6 +263,18 @@ CREATE TABLE IF NOT EXISTS notifications (
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(id),KEY idx_notifications_user_read(user_id,read_at,created_at),
  CONSTRAINT fk_notifications_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS helper_no_show_strikes (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    agreement_id BIGINT UNSIGNED NOT NULL,
+    helper_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_helper_no_show_agreement (agreement_id),
+    KEY idx_helper_no_show_helper (helper_id, created_at),
+    CONSTRAINT fk_helper_no_show_agreement FOREIGN KEY (agreement_id) REFERENCES accompaniment_agreements(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_helper_no_show_helper FOREIGN KEY (helper_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS legal_documents (

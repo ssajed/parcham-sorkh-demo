@@ -21,6 +21,29 @@ if (!is_array($user)) {
 
 $roles = Auth::roles();
 $hasAssignedHelperRole = Auth::hasAssignedRole('helper');
+$helperNoShowStrikes = 0;
+if ($hasAssignedHelperRole) {
+    $strikeQuery = $pdo->prepare('SELECT COUNT(*) FROM helper_no_show_strikes WHERE helper_id=?');
+    $strikeQuery->execute([$uid]);
+    $helperNoShowStrikes = (int) $strikeQuery->fetchColumn();
+}
+$profileNotifications = [];
+$latestNoShowNotice = null;
+if ($hasAssignedHelperRole) {
+    $noticeQuery = $pdo->prepare("SELECT notification_key,title,body,created_at FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 20");
+    $noticeQuery->execute([$uid]);
+    foreach ($noticeQuery->fetchAll(PDO::FETCH_ASSOC) as $notice) {
+        $profileNotifications[] = [
+            'title' => (string) $notice['title'],
+            'body' => (string) $notice['body'],
+            'date' => (string) $notice['created_at'],
+            'href' => '/profile/index.php#driver-notifications',
+        ];
+        if ($latestNoShowNotice === null && $notice['notification_key'] === 'helper_no_show_penalty') {
+            $latestNoShowNotice = $notice;
+        }
+    }
+}
 $roleLabels = ['seeker' => 'همراه‌جو (مسافر)', 'helper' => 'همراه‌یار (راننده)', 'admin' => 'مدیر سامانه'];
 $statusLabels = [
     'pending' => 'در انتظار بررسی',
@@ -130,6 +153,15 @@ body{margin:0;background:#f5f7f5;color:#26382d;font-family:Vazirmatn,Tahoma,sans
         </div>
     </section>
 
+    <?php if ($latestNoShowNotice !== null): ?>
+    <section class="profile-card" id="driver-notifications">
+        <h2 class="profile-section-title">اعلان‌های همراه‌یار</h2>
+        <p><strong><?= profile_e((string) $latestNoShowNotice['title']) ?></strong></p>
+        <p class="profile-empty"><?= profile_e((string) $latestNoShowNotice['body']) ?></p>
+        <small><?= profile_e((string) $latestNoShowNotice['created_at']) ?></small>
+    </section>
+    <?php endif; ?>
+
     <?php if ($hasAssignedHelperRole && !in_array('helper', $roles, true)): ?>
     <section class="profile-card">
         <h2 class="profile-section-title">فعال‌سازی نقش همراه‌یار</h2>
@@ -160,6 +192,7 @@ body{margin:0;background:#f5f7f5;color:#26382d;font-family:Vazirmatn,Tahoma,sans
         <div class="profile-fields">
             <div class="profile-field"><small>مجموع درآمد ثبت‌شده</small><strong><?= number_format($activity['income']) ?> تومان</strong></div>
             <div class="profile-field"><small>تعداد همراهی‌های موفق</small><strong><?= number_format($activity['trips']) ?> سفر</strong></div>
+            <div class="profile-field"><small>امتیازهای منفی عدم سوارکردن همراه‌جو</small><strong><?= number_format($helperNoShowStrikes) ?> مورد</strong></div>
         </div>
         <p class="profile-empty">مبلغ درآمد بر اساس مبالغ داوطلبانه‌ای است که همراه‌جویان ثبت کرده‌اند.</p>
     </section>
@@ -235,6 +268,7 @@ body{margin:0;background:#f5f7f5;color:#26382d;font-family:Vazirmatn,Tahoma,sans
     </section>
     <?php endif; ?>
 </main>
+<script type="application/json" id="app-notifications"><?= json_encode($profileNotifications, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?></script>
 <script src="/assets/js/app-shell.js?v=20261202-medal-images-r1" defer></script>
 </body>
 </html>

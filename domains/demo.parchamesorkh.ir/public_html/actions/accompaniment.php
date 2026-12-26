@@ -24,7 +24,7 @@ try {
    foreach(['out','back'] as $direction){
     if(!isset($_POST['movement_types'])||!is_array($_POST['movement_types'])||!in_array($direction,$_POST['movement_types'],true))continue;
     $prefix=$direction;
-    $date=Http::postString($prefix.'_date',10);$time=Http::postString($prefix.'_time',5);
+    $date=(new DateTimeImmutable('today',new DateTimeZone(date_default_timezone_get())))->format('Y-m-d');$time=Http::postString($prefix.'_time',5);
     $origin=$direction==='out'?Http::postString('out_origin_label',255):Http::postString('back_origin',255);
     $destination=$direction==='out'?Http::postString('out_destination',255):Http::postString('back_destination_label',255);
     $fixedPlaces=[

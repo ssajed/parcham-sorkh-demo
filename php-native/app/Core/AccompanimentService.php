@@ -36,22 +36,19 @@ final class AccompanimentService
             if (!in_array($desiredGender, ['male', 'female', 'any'], true)) {
                 throw new InvalidArgumentException('ترجیح جنسیت همراه معتبر نیست.');
             }
-            $date = (string) ($movement['departure_date'] ?? '');
-            $time = (string) ($movement['departure_time'] ?? '');
-            $departure = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date . ' ' . $time, new DateTimeZone(date_default_timezone_get()));
+            $time = trim((string) ($movement['departure_time'] ?? ''));
+            if (!preg_match('/^(?:(?:18|19|20|21):(00|10|20|30|40|50)|22:00)$/', $time)) {
+                throw new InvalidArgumentException('زمان حرکت باید بین ساعت ۱۸ تا ۲۲ و با فاصله‌های ۱۰ دقیقه‌ای انتخاب شود.');
+            }
+            $timezone = new DateTimeZone(date_default_timezone_get());
+            $now = $this->currentDateTime($timezone);
+            $today = $now->setTime(0, 0, 0);
+            $departure = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $today->format('Y-m-d') . ' ' . $time, $timezone);
             $errors = DateTimeImmutable::getLastErrors();
-            if (!$departure || ($errors !== false && ($errors['warning_count'] || $errors['error_count'])) || $departure <= new DateTimeImmutable('+30 minutes')) {
-                throw new InvalidArgumentException('تاریخ و ساعت حرکت باید معتبر و دست‌کم ۳۰ دقیقه در آینده باشد.');
+            if (!$departure || ($errors !== false && ($errors['warning_count'] || $errors['error_count'])) || $departure <= $now->modify('+30 minutes')) {
+                throw new InvalidArgumentException('ساعت حرکت باید برای امروز و دست‌کم ۳۰ دقیقه بعد از زمان ثبت درخواست باشد.');
             }
-            $expiry = $direction === 'out'
-                ? $departure->setTime(22, 0)
-                : $departure->setTime(3, 0);
-            if ($direction === 'back' && $expiry <= $departure) {
-                $expiry = $expiry->modify('+1 day');
-            }
-            if ($expiry <= new DateTimeImmutable()) {
-                throw new InvalidArgumentException('مهلت دریافت پاسخ برای این زمان حرکت گذشته است.');
-            }
+            $expiry = $today->setTime(23, 59, 59);
             $originLat = filter_var($movement['origin_lat'] ?? null, FILTER_VALIDATE_FLOAT);
             $originLng = filter_var($movement['origin_lng'] ?? null, FILTER_VALIDATE_FLOAT);
             $destinationLat = filter_var($movement['destination_lat'] ?? null, FILTER_VALIDATE_FLOAT);
@@ -125,6 +122,19 @@ final class AccompanimentService
         });
     }
 
+    private function currentDateTime(DateTimeZone $timezone): DateTimeImmutable
+    {
+        $testNow = getenv('APP_TEST_NOW');
+        if ((app_env('APP_ENV', 'production') ?? 'production') === 'testing' && is_string($testNow) && trim($testNow) !== '') {
+            $fixed = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', trim($testNow), $timezone);
+            if ($fixed instanceof DateTimeImmutable) {
+                return $fixed;
+            }
+        }
+
+        return new DateTimeImmutable('now', $timezone);
+    }
+
     public function expressInterest(int $helperId, int $movementId, int $vehicleId, string $message = ''): int
     {
         if (!$this->helperContractAcceptance($helperId)) {
@@ -133,7 +143,7 @@ final class AccompanimentService
         return Database::transaction(function (PDO $pdo) use ($helperId,$movementId,$vehicleId,$message): int {
             $stmt=$pdo->prepare("SELECT m.*, r.requester_id FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id WHERE m.id=? FOR UPDATE");
             $stmt->execute([$movementId]); $m=$stmt->fetch();
-            if (!$m || $m['status']!=='open' || strtotime($m['expires_at'] ?? '1970-01-01') <= time()) throw new DomainException('این حرکت دیگر پذیرای اعلام آمادگی نیست.');
+            if (!$m || $m['status']!=='open' || strtotime($m['expires_at'] ?? '1970-01-01') <= time() || strtotime((string)$m['departure_at']) <= time()) throw new DomainException('این حرکت دیگر پذیرای اعلام آمادگی نیست.');
             if ((int)$m['requester_id']===$helperId) throw new DomainException('برای درخواست خودت نمی‌توانی اعلام آمادگی کنی.');
             $this->assertGenderCompatibility($pdo, $helperId, $m);
             $vehicle=$pdo->prepare("SELECT v.* FROM user_vehicles v JOIN driver_verifications d ON d.vehicle_id=v.id AND d.user_id=v.user_id WHERE v.id=? AND v.user_id=? AND v.is_active=1 AND d.status='approved' LIMIT 1");
@@ -162,7 +172,7 @@ final class AccompanimentService
         return Database::transaction(function(PDO $pdo) use($helperId,$movementId,$vehicleId): int {
             $q=$pdo->prepare("SELECT m.*,r.requester_id FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id WHERE m.id=? FOR UPDATE");
             $q->execute([$movementId]); $m=$q->fetch();
-            if(!$m || $m['status']!=='open' || strtotime((string)$m['expires_at'])<=time()) throw new DomainException('این درخواست دیگر باز نیست.');
+            if(!$m || $m['status']!=='open' || strtotime((string)$m['expires_at'])<=time() || strtotime((string)$m['departure_at'])<=time()) throw new DomainException('این درخواست دیگر باز نیست.');
             if((int)$m['requester_id']===$helperId) throw new DomainException('نمی‌توانی درخواست خودت را بپذیری.');
             $this->assertGenderCompatibility($pdo, $helperId, $m);
             $role=$pdo->prepare("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.role_key='helper'");
@@ -296,8 +306,56 @@ final class AccompanimentService
         });
     }
 
+    /**
+     * Expire unanswered requests at midnight and cancel accepted agreements
+     * when the helper has not confirmed pickup within 30 minutes of departure.
+     * Safe to run repeatedly from cron or normal page requests.
+     */
+    public function expireOverdue(): void
+    {
+        Database::transaction(function (PDO $pdo): void {
+            $notify = $pdo->prepare('INSERT INTO notifications(user_id,notification_key,title,body,related_type,related_id,created_at) VALUES(?,?,?,?,?,?,NOW())');
+
+            $open = $pdo->query("SELECT m.id,m.request_id,r.requester_id FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id WHERE m.status='open' AND m.expires_at IS NOT NULL AND m.expires_at<=NOW() FOR UPDATE");
+            foreach ($open->fetchAll(PDO::FETCH_ASSOC) as $movement) {
+                $movementId = (int) $movement['id'];
+                $pdo->prepare("UPDATE accompaniment_movements SET status='expired',updated_at=NOW() WHERE id=? AND status='open'")->execute([$movementId]);
+                $pdo->prepare("UPDATE movement_interests SET status='expired',updated_at=NOW() WHERE movement_id=? AND status IN ('pending','accepted')")->execute([$movementId]);
+                $notify->execute([(int)$movement['requester_id'],'request_expired','مهلت درخواست به پایان رسید','درخواست همراهی تا ساعت ۲۴ توسط همراه‌یار پذیرفته نشد و به‌صورت خودکار لغو شد.','movement',$movementId]);
+                $this->closeRequestIfFinished($pdo, (int) $movement['request_id']);
+            }
+
+            $missed = $pdo->query("SELECT a.id agreement_id,a.helper_id,a.requester_id,a.movement_id,m.request_id FROM accompaniment_agreements a JOIN accompaniment_movements m ON m.id=a.movement_id WHERE a.status='agreed' AND a.started_at IS NULL AND m.departure_at<=DATE_SUB(NOW(),INTERVAL 30 MINUTE) FOR UPDATE");
+            foreach ($missed->fetchAll(PDO::FETCH_ASSOC) as $agreement) {
+                $agreementId = (int) $agreement['agreement_id'];
+                $helperId = (int) $agreement['helper_id'];
+                $requesterId = (int) $agreement['requester_id'];
+                $movementId = (int) $agreement['movement_id'];
+                $pdo->prepare("UPDATE accompaniment_agreements SET status='cancelled',cancelled_at=NOW(),updated_at=NOW() WHERE id=? AND status='agreed'")->execute([$agreementId]);
+                $pdo->prepare("UPDATE accompaniment_movements SET status='cancelled',updated_at=NOW() WHERE id=? AND status='agreed'")->execute([$movementId]);
+                $pdo->prepare("UPDATE movement_interests SET status='expired',updated_at=NOW() WHERE id=(SELECT interest_id FROM accompaniment_agreements WHERE id=?) AND status='accepted'")->execute([$agreementId]);
+                $pdo->prepare('INSERT IGNORE INTO helper_no_show_strikes(agreement_id,helper_id,created_at) VALUES(?,?,NOW())')->execute([$agreementId,$helperId]);
+                $strikeQuery = $pdo->prepare('SELECT COUNT(*) FROM helper_no_show_strikes WHERE helper_id=?');
+                $strikeQuery->execute([$helperId]);
+                $strikeCount = (int) $strikeQuery->fetchColumn();
+                if ($strikeCount >= 2) {
+                    $pdo->prepare("UPDATE users SET account_status='suspended',updated_at=NOW() WHERE id=? AND account_status='approved'")->execute([$helperId]);
+                    $helperTitle = 'حساب همراه‌یار تعلیق شد';
+                    $helperBody = 'به دلیل تکرار عدم سوار کردن همراه‌جو، حساب کاربری شما تعلیق شد.';
+                } else {
+                    $helperTitle = 'امتیاز منفی برای عدم سوار کردن همراه‌جو';
+                    $helperBody = 'به دلیل عدم سوار کردن مسافر در زمان توافق‌شده، یک امتیاز منفی دریافت کرده‌اید. در صورت تکرار، حساب کاربری شما تعلیق می‌گردد.';
+                }
+                $notify->execute([$helperId,'helper_no_show_penalty',$helperTitle,$helperBody,'agreement',$agreementId]);
+                $notify->execute([$requesterId,'helper_no_show_cancelled','همراهی لغو شد','همراه‌یار تا ۳۰ دقیقه پس از ساعت اعلام‌شده، سوار شدن شما را تأیید نکرد؛ توافق به‌صورت خودکار لغو شد.','agreement',$agreementId]);
+                $this->closeRequestIfFinished($pdo, (int) $agreement['request_id']);
+            }
+        });
+    }
+
     public function start(int $helperId,int $agreementId): void
     {
+        $this->expireOverdue();
         $this->transition($helperId,$agreementId,'agreed','in_progress','started_at');
     }
     public function complete(int $helperId,int $agreementId): void

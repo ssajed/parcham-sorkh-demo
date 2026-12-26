@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_app-bootstrap.php';
 Auth::requireRole('seeker');
+(new AccompanimentService())->expireOverdue();
 
 function e(string $value): string
 {

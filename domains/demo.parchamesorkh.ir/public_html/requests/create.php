@@ -31,13 +31,12 @@ function e(string $value): string
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
 <title><?= e($pageTitle) ?> | پرچم سرخ</title>
-<link rel="stylesheet" href="../assets/css/request-create.css?v=20261130-route-r3">
+<link rel="stylesheet" href="../assets/css/request-create.css?v=20261226-evening-slots-r1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="../assets/js/fa-date-time.js" defer></script>
-<script src="../assets/js/jalali-date-picker.js" defer></script>
-<script src="../assets/js/time-picker.js" defer></script>
+<script src="../assets/js/fa-date-time.js?v=20261226-evening-slots-r1" defer></script>
+<script src="../assets/js/time-picker.js?v=20261226-evening-slots-r1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../assets/js/request-create.js?v=20261130-route-r3" defer></script>
+<script src="../assets/js/request-create.js?v=20261226-evening-slots-r1" defer></script>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icons/icon.svg"><meta name="theme-color" content="#a8172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="/assets/css/app-shell.css?v=20261129-nav-r1">
 </head>
 <body data-app-auth="<?= (int) Auth::check() ?>" data-app-roles="<?= e(implode(',', Auth::roles())) ?>" data-home-address="<?= e($homeAddressLabel) ?>" data-home-lat="<?= e($homeLat) ?>" data-home-lng="<?= e($homeLng) ?>">
@@ -56,7 +55,7 @@ function e(string $value): string
 <section class="intro">
     <div class="eyebrow"><span></span> همراه‌جو <b>/</b> ثبت درخواست</div>
     <h1>برای مسیرت، <em>همراه</em> پیدا کن.</h1>
-    <p>مبدأ، مقصد و زمان موردنظرت را وارد کن. درخواست تو برای همراه‌یاران واجد شرایط نمایش داده می‌شود تا در صورت تمایل اعلام آمادگی کنند.</p>
+    <p>مبدأ، مقصد و ساعت حرکت امروز را وارد کن. درخواست تو برای همراه‌یاران واجد شرایط نمایش داده می‌شود تا در صورت تمایل اعلام آمادگی کنند.</p>
     <div class="intro-points">
         <span><b>✓</b> بدون پرداخت اجباری</span>
         <span><b>✓</b> اطلاعات تماس پس از توافق</span>
@@ -81,7 +80,7 @@ function e(string $value): string
 <section class="form-step active" data-step="1">
     <div class="step-heading">
         <span class="step-icon">↔</span>
-        <div><h3>کدام حرکت را نیاز داری؟</h3><p>برای هر درخواست فقط یکی از دو مسیر رفت یا برگشت را انتخاب کن.</p></div>
+        <div><h3>کدام حرکت را نیاز داری؟</h3><p>برای هر درخواست فقط یکی از دو مسیر رفت یا برگشت را انتخاب کن؛ همه درخواست‌ها برای امروز هستند.</p></div>
     </div>
     <div class="journey-options">
         <label class="journey-option">
@@ -111,7 +110,7 @@ function e(string $value): string
         <div class="field-grid detail-grid">
             <label class="field"><span>مبدأ / محل سوارشدن <b>*</b></span><input name="out_origin_label" type="text" maxlength="255" placeholder="نام محل سوارشدن" autocomplete="off"></label><div class="pickup-map-field"><b>محل دقیق سوارشدن را روی نقشه انتخاب کن</b><div class="pickup-map" id="out-pickup-map"></div><input type="hidden" name="out_origin_lat"><input type="hidden" name="out_origin_lng"><small id="out-map-selection">هنوز نقطه‌ای انتخاب نشده است.</small></div>
             <label class="field"><span>مقصد ثابت <b>*</b></span><select name="out_destination"><option value="">انتخاب مقصد</option><option value="مصلی امام خمینی اردبیل">مصلی امام خمینی اردبیل</option><option value="میدان شریعتی اردبیل">میدان شریعتی اردبیل</option></select></label>
-            <label class="field"><span>تاریخ حرکت <b>*</b></span><div class="jalali-date-picker"><input name="out_date_display" type="text" placeholder="انتخاب از تقویم" data-jalali-date data-jalali-picker readonly><button class="date-picker-trigger" type="button" data-calendar-trigger aria-label="باز کردن تقویم تاریخ رفت">▦</button></div><input name="out_date" type="hidden"></label>
+            <div class="field"><span>تاریخ حرکت</span><strong>امروز</strong></div>
             <label class="field"><span>ساعت حرکت <b>*</b></span><div class="clock-time-picker"><input name="out_time_display" type="text" placeholder="انتخاب ساعت" data-24-hour-time data-clock-picker readonly><button class="time-picker-trigger" type="button" data-clock-trigger aria-label="انتخاب ساعت حرکت رفت">◷</button></div><input name="out_time" type="hidden"></label>
             <label class="field"><span>تعداد همراه‌جویان <b>*</b></span><select name="out_people"><option value="1">۱ نفر</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
         </div>
@@ -124,7 +123,7 @@ function e(string $value): string
         <div class="field-grid detail-grid">
             <label class="field"><span>مبدأ ثابت <b>*</b></span><select name="back_origin"><option value="">انتخاب مبدأ</option><option value="مصلی امام خمینی اردبیل">مصلی امام خمینی اردبیل</option><option value="میدان شریعتی اردبیل">میدان شریعتی اردبیل</option></select></label><div class="pickup-map-field"><b>مقصد حرکت برگشت را روی نقشه انتخاب کن</b><div class="pickup-map" id="back-pickup-map"></div><input type="hidden" name="back_destination_lat"><input type="hidden" name="back_destination_lng"><small id="back-map-selection">هنوز نقطه‌ای انتخاب نشده است.</small></div>
             <label class="field"><span>مقصد / محل پیاده‌شدن <b>*</b></span><input name="back_destination_label" type="text" maxlength="255" placeholder="نشانی مقصد برگشت؛ با انتخاب نقشه تکمیل می‌شود" autocomplete="off" readonly></label>
-            <label class="field"><span>تاریخ حرکت <b>*</b></span><div class="jalali-date-picker"><input name="back_date_display" type="text" placeholder="انتخاب از تقویم" data-jalali-date data-jalali-picker readonly><button class="date-picker-trigger" type="button" data-calendar-trigger aria-label="باز کردن تقویم تاریخ برگشت">▦</button></div><input name="back_date" type="hidden"></label>
+            <div class="field"><span>تاریخ حرکت</span><strong>امروز</strong></div>
             <label class="field"><span>ساعت حرکت <b>*</b></span><div class="clock-time-picker"><input name="back_time_display" type="text" placeholder="انتخاب ساعت" data-24-hour-time data-clock-picker readonly><button class="time-picker-trigger" type="button" data-clock-trigger aria-label="انتخاب ساعت حرکت برگشت">◷</button></div><input name="back_time" type="hidden"></label>
             <label class="field"><span>تعداد همراه‌جویان <b>*</b></span><select name="back_people"><option value="1">۱ نفر</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option></select></label>
         </div>

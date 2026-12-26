@@ -24,8 +24,8 @@ function syncMovements() {
     document.getElementById('out-editor').hidden = !hasOut();
     document.getElementById('back-editor').hidden = !hasBack();
     const groups = {
-        out: ['out_origin_label', 'out_destination', 'out_date_display', 'out_time_display', 'out_people'],
-        back: ['back_origin', 'back_destination_label', 'back_date_display', 'back_time_display', 'back_people']
+        out: ['out_origin_label', 'out_destination', 'out_time_display', 'out_people'],
+        back: ['back_origin', 'back_destination_label', 'back_time_display', 'back_people']
     };
     Object.entries(groups).forEach(([direction, names]) => names.forEach(name => {
         const input = field(name);
@@ -68,33 +68,42 @@ function validateCurrentStep() {
             return false;
         }
         const names = direction === 'out'
-            ? ['out_origin_label', 'out_destination', 'out_date_display', 'out_time_display', 'out_people']
-            : ['back_origin', 'back_destination_label', 'back_date_display', 'back_time_display', 'back_people'];
+            ? ['out_origin_label', 'out_destination', 'out_time_display', 'out_people']
+            : ['back_origin', 'back_destination_label', 'back_time_display', 'back_people'];
         for (const name of names) {
             const input = field(name);
             if (!input || !input.value.trim() || !input.checkValidity()) {
                 input?.focus();
-                showAlert('لطفاً مبدأ، مقصد، تاریخ، ساعت و تعداد همراه‌جویان حرکت ' + (direction === 'out' ? 'رفت' : 'برگشت') + ' را کامل کن.');
+                showAlert('لطفاً مبدأ، مقصد، ساعت و تعداد همراه‌جویان حرکت ' + (direction === 'out' ? 'رفت' : 'برگشت') + ' را کامل کن.');
                 return false;
             }
         }
-        const dateISO = window.ParchamDateTime?.parseJalali(value(direction + '_date_display'));
         const time24 = window.ParchamDateTime?.parseTime(value(direction + '_time_display'));
-        if (!dateISO) { field(direction + '_date_display').focus(); showAlert('تاریخ را از تقویم انتخاب کن.'); return false; }
-        if (!time24) { field(direction + '_time_display').focus(); showAlert('ساعت حرکت را به‌درستی انتخاب کن.'); return false; }
-        field(direction + '_date').value = dateISO;
+        if (!time24 || !/^(18|19|20|21|22):(00|10|20|30|40|50)$/.test(time24) || (time24.startsWith('22:') && time24 !== '22:00')) {
+            field(direction + '_time_display').focus();
+            showAlert('ساعت حرکت را از بازه ۱۸ تا ۲۲ و با فاصله‌های ۱۰ دقیقه‌ای انتخاب کن.');
+            return false;
+        }
         field(direction + '_time').value = time24;
-        const departure = new Date(dateISO + 'T' + time24 + ':00+03:30');
-        if (Number.isNaN(departure.getTime()) || departure <= new Date()) {
-            field(direction + '_date_display').focus();
-            showAlert('تاریخ و ساعت حرکت باید در آینده باشد.');
+        const tehranParts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        }).formatToParts(new Date());
+        const tehranHour = Number(tehranParts.find(part => part.type === 'hour')?.value || 0);
+        const tehranMinute = Number(tehranParts.find(part => part.type === 'minute')?.value || 0);
+        const nowMinutes = tehranHour * 60 + tehranMinute;
+        const departureMinutes = Number(time24.slice(0,2)) * 60 + Number(time24.slice(3,5));
+        if (departureMinutes <= nowMinutes + 30) {
+            field(direction + '_time_display').focus();
+            showAlert('ساعت حرکت باید دست‌کم ۳۰ دقیقه بعد از زمان تهران باشد.');
             return false;
         }
     }
     if (hasOut() && hasBack()) {
-        const out = new Date(value('out_date') + 'T' + value('out_time') + ':00+03:30');
-        const back = new Date(value('back_date') + 'T' + value('back_time') + ':00+03:30');
-        if (back <= out) { field('back_date_display').focus(); showAlert('زمان حرکت برگشت باید بعد از حرکت رفت باشد.'); return false; }
+        if (value('back_time') <= value('out_time')) {
+            field('back_time_display').focus();
+            showAlert('زمان حرکت برگشت باید بعد از حرکت رفت باشد.');
+            return false;
+        }
     }
     return true;
 }
@@ -227,17 +236,13 @@ function initPickupMaps() {
 function escapeHtml(input) {
     return String(input).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
 }
-function formattedDate(name) {
-    const raw = value(name);
-    return raw ? (window.ParchamDateTime?.formatJalali(raw) || raw) : '—';
-}
 function routeCard(title, direction) {
     const originName = direction === 'out' ? 'out_origin_label' : 'back_origin';
     const destinationName = direction === 'out' ? 'out_destination' : 'back_destination_label';
     return '<article class="review-card"><div class="review-card-head"><strong>' + title + '</strong><span>حرکت مستقل</span></div>' +
         '<div class="review-route"><div class="review-place"><small>مبدأ</small><strong>' + escapeHtml(value(originName)) + '</strong></div>' +
         '<div class="review-arrow">←</div><div class="review-place"><small>مقصد</small><strong>' + escapeHtml(value(destinationName)) + '</strong></div></div>' +
-        '<div class="review-meta"><span>تاریخ: <b>' + escapeHtml(formattedDate(direction + '_date')) + '</b></span>' +
+        '<div class="review-meta"><span>تاریخ: <b>امروز</b></span>' +
         '<span>ساعت: <b>' + escapeHtml(window.ParchamDateTime?.formatTime(value(direction + '_time')) || value(direction + '_time')) + '</b></span>' +
         '<span>افراد: <b>' + escapeHtml(value(direction + '_people')) + ' نفر</b></span></div></article>';
 }

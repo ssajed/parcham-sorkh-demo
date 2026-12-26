@@ -140,6 +140,10 @@ final class Auth
         $statement->execute(['id' => $userId]);
         $user = $statement->fetch();
 
+        if (is_array($user) && $user['account_status'] === 'suspended') {
+            Http::redirect('/profile/index.php?suspended=1');
+        }
+
         if (!is_array($user) || (bool) $user['is_blocked'] || $user['account_status'] !== 'approved') {
             http_response_code(403);
             exit('دسترسی به این بخش برای حساب شما فعال نیست.');
