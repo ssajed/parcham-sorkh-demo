@@ -108,7 +108,7 @@ $activeQ->execute([$uid]);$activeAgreements=$activeQ->fetchAll();
 <section class="browse-section"><div class="section-heading"><h2>همراهی‌های تأییدشده</h2></div>
 <?php foreach($activeAgreements as $a):?>
 <article class="active-agreement" id="agreement-<?=(int)$a['agreement_id']?>"><?php if(!empty($a['requester_avatar'])):?><div class="agreement-person-photo"><img src="<?=e((string)$a['requester_avatar'])?>" alt="عکس همراه‌جو"></div><?php endif;?><strong><?=e($a['request_code'])?> — <?=e($a['first_name'].' '.$a['last_name'])?></strong>
-<p><?=e($a['origin_label'])?> ← <?=e($a['destination_label'])?> | <time class="departure-time" data-value="<time class="departure-time" data-value="<?=e((string)$a['departure_at'])?>"><?=e((string)$a['departure_at'])?></time>"><?=e((string)$a['departure_at'])?></time></p>
+<p><?=e($a['origin_label'])?> ← <?=e($a['destination_label'])?> | <time class="departure-time" data-value="<?=e((string)$a['departure_at'])?>"><?=e((string)$a['departure_at'])?></time></p>
 <div class="helper-route-actions">
 <a target="_blank" rel="noopener" href="https://nshn.ir/?destination=<?=rawurlencode((string)$a['origin_latitude'].','.(string)$a['origin_longitude'])?>">مسیریابی تا همراه‌جو</a>
 <?php if($a['destination_latitude']!==null && $a['destination_longitude']!==null):?>
