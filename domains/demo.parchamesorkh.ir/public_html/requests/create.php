@@ -33,6 +33,7 @@ function e(string $value): string
 <title><?= e($pageTitle) ?> | پرچم سرخ</title>
 <link rel="stylesheet" href="../assets/css/request-create.css?v=20261130-route-r3">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="../assets/js/fa-date-time.js" defer></script>
 <script src="../assets/js/time-picker.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../assets/js/request-create.js?v=20261130-route-r3" defer></script>
