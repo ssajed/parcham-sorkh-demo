@@ -43,7 +43,7 @@ $vehicles=$pdo->prepare("SELECT v.* FROM user_vehicles v JOIN driver_verificatio
 $sql="SELECT m.*,r.request_code,r.notes,u.first_name requester_first,u.last_name requester_last,
 (SELECT COUNT(*) FROM movement_interests i WHERE i.movement_id=m.id AND i.status IN ('pending','accepted')) interest_count
 FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id JOIN users u ON u.id=r.requester_id
-WHERE m.status='open' AND m.expires_at>NOW() AND r.requester_id<>?
+WHERE m.status='open' AND m.expires_at>NOW() AND m.departure_at>NOW() AND r.requester_id<>?
 AND (m.desired_companion_gender='any' OR m.desired_companion_gender=(SELECT gender FROM users WHERE id=?))
 AND ((SELECT helper_companion_gender_preference FROM users WHERE id=?)='any' OR (SELECT helper_companion_gender_preference FROM users WHERE id=?)=u.gender)
 ORDER BY m.departure_at ASC LIMIT 100";
