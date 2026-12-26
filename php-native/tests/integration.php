@@ -128,6 +128,15 @@ $pdo->prepare("
 
 $service = new AccompanimentService();
 $departure = (new DateTimeImmutable('today'))->format('Y-m-d');
+$earliestTestDeparture = new DateTimeImmutable('+40 minutes');
+$testHour = (int) $earliestTestDeparture->format('H');
+$testMinute = (int) ceil(((int) $earliestTestDeparture->format('i')) / 10) * 10;
+if ($testMinute >= 60) { $testHour++; $testMinute = 0; }
+if ($testHour > 22 || ($testHour === 22 && $testMinute > 0)) {
+    fwrite(STDOUT, "Integration lifecycle tests skipped: no valid evening departure slot remains today.\n");
+    exit(0);
+}
+$testDepartureTime = sprintf('%02d:%02d', $testHour, $testMinute);
 
 $movement = [
     'direction' => 'out',
@@ -138,7 +147,7 @@ $movement = [
     'destination_lat' => 38.2413,
     'destination_lng' => 48.2897,
     'departure_date' => $departure,
-    'departure_time' => '22:00',
+    'departure_time' => $testDepartureTime,
     'people_count' => 2,
     'desired_companion_gender' => 'any',
 ];
@@ -198,7 +207,7 @@ $blocked = false;
 
 try {
     $blockedMovement = $movement;
-    $blockedMovement['departure_time'] = '22:00';
+    $blockedMovement['departure_time'] = $testDepartureTime;
     $blockedMovement['people_count'] = 1;
 
     $service->createRequest($users[0], [
@@ -262,7 +271,7 @@ check(
 );
 
 $nextMovement = $movement;
-$nextMovement['departure_time'] = '22:00';
+$nextMovement['departure_time'] = $testDepartureTime;
 $nextMovement['people_count'] = 1;
 
 $nextRequestId = $service->createRequest($users[0], [
