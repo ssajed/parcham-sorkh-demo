@@ -85,5 +85,7 @@ jobs:
         run: mysql --host=127.0.0.1 --user=root --password=root parcham_test < php-native/database/schema.mysql.sql
       - name: Apply gender migration on MariaDB 10.6
         run: mysql --host=127.0.0.1 --user=root --password=root parcham_test < php-native/database/migrations/20261205_add_gender_preferences.sql
+      - name: Apply helper no-show migration on MariaDB 10.6
+        run: mysql --host=127.0.0.1 --user=root --password=root parcham_test < php-native/database/migrations/20261226_helper_no_show_penalties.sql
       - name: Native database integration tests on migrated MariaDB
         run: php php-native/tests/integration.php
