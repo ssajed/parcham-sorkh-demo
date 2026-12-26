@@ -128,15 +128,8 @@ $pdo->prepare("
 
 $service = new AccompanimentService();
 $departure = (new DateTimeImmutable('today'))->format('Y-m-d');
-$earliestTestDeparture = new DateTimeImmutable('+40 minutes');
-$testHour = (int) $earliestTestDeparture->format('H');
-$testMinute = (int) ceil(((int) $earliestTestDeparture->format('i')) / 10) * 10;
-if ($testMinute >= 60) { $testHour++; $testMinute = 0; }
-if ($testHour > 22 || ($testHour === 22 && $testMinute > 0)) {
-    fwrite(STDOUT, "Integration lifecycle tests skipped: no valid evening departure slot remains today.\n");
-    exit(0);
-}
-$testDepartureTime = sprintf('%02d:%02d', $testHour, $testMinute);
+putenv('APP_TEST_NOW=' . $departure . ' 18:00:00');
+$testDepartureTime = '22:00';
 
 $movement = [
     'direction' => 'out',
