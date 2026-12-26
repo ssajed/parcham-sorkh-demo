@@ -8,6 +8,7 @@ if (!Auth::hasAssignedRole('helper')) {
 }
 function e(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $pdo=Database::connection();$uid=(int)Auth::id();$csrf=Csrf::token();
+(new AccompanimentService())->expireOverdue();
 $contractQ=$pdo->prepare("SELECT d.id,d.title,d.body,EXISTS(SELECT 1 FROM user_legal_acceptances a WHERE a.legal_document_id=d.id AND a.user_id=?) accepted FROM legal_documents d WHERE d.document_key='helper_contract' AND d.is_active=1 ORDER BY d.id DESC LIMIT 1");
 $contractQ->execute([$uid]);$helperContract=$contractQ->fetch()?:null;$helperContractAccepted=$helperContract && (bool)$helperContract['accepted'];
 
@@ -25,7 +26,16 @@ if (!$helperContractAccepted) {
  <h1>متن توافق‌نامه در دسترس نیست</h1><p>در حال حاضر توافق‌نامه فعال همراه‌یار ثبت نشده است. لطفاً با مدیریت سامانه تماس بگیر.</p>
  <?php endif; ?>
  <a class="logout" href="../auth/logout.php">خروج از حساب</a>
- </main></body></html><?php
+ </main><script src="/assets/js/fa-date-time.js"></script>
+<script>
+document.querySelectorAll('.departure-time').forEach(function(node){
+ const raw=node.dataset.value||'';
+ const date=window.ParchamDateTime?.formatJalali(raw.slice(0,10));
+ const time=window.ParchamDateTime?.formatTime(raw.slice(11,16));
+ if(date) node.textContent=date+(time?' · ساعت '+time:'');
+});
+</script>
+</body></html><?php
  exit;
 }
 $avatarStmt=$pdo->prepare('SELECT avatar_path FROM users WHERE id=?');$avatarStmt->execute([$uid]);$avatarPath=(string)($avatarStmt->fetchColumn()?:'');
@@ -89,7 +99,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <?php endif;?>
 <?php if(!$vehicles):?><section class="panel"><h2>خودروی تأییدشده نداری</h2><p>برای اعلام آمادگی، ابتدا اطلاعات خودرو را ثبت کن و مدارک را از طریق بله برای مدیریت بفرست تا حساب رانندگی بررسی شود.</p><a href="../profile/vehicle.php?panel=helper">خودرو من و ثبت خودروی جدید</a></section><?php endif;?>
 <section class="browse-section"><div class="section-heading"><div><h2>حرکت‌های قابل همراهی</h2><p><?=count($movements)?> حرکت باز</p></div></div><div class="movement-list">
-<?php foreach($movements as $m):?><article class="movement-card"><div class="card-top"><div class="movement-badge"><strong><?= $m['direction']==='out'?'حرکت رفت':'حرکت برگشت'?></strong><small><?=e($m['request_code'])?></small></div><span class="availability">در انتظار همراه‌یار</span></div><div class="route-display"><div class="route-point"><small>مبدأ</small><strong><?=e($m['origin_label'])?></strong></div><div class="route-connector">←</div><div class="route-point"><small>مقصد</small><strong><?=e($m['destination_label'])?></strong></div></div><div class="movement-facts"><span><?=e($m['departure_at'])?></span><span><?= (int)$m['people_count']?> نفر همراه‌جو</span></div><?php if($m['origin_latitude']!==null && $m['origin_longitude']!==null):?><div class="helper-route-actions"><a target="_blank" rel="noopener" href="https://nshn.ir/?destination=<?=rawurlencode($m['origin_latitude'].','.$m['origin_longitude'])?>">مسیریابی تا مبدأ / محل سوارشدن</a></div><?php endif;?><?php if($m['notes']):?><p><?=e($m['notes'])?></p><?php endif;?>
+<?php foreach($movements as $m):?><article class="movement-card"><div class="card-top"><div class="movement-badge"><strong><?= $m['direction']==='out'?'حرکت رفت':'حرکت برگشت'?></strong><small><?=e($m['request_code'])?></small></div><span class="availability">در انتظار همراه‌یار</span></div><div class="route-display"><div class="route-point"><small>مبدأ</small><strong><?=e($m['origin_label'])?></strong></div><div class="route-connector">←</div><div class="route-point"><small>مقصد</small><strong><?=e($m['destination_label'])?></strong></div></div><div class="movement-facts"><span><time class="departure-time" data-value="<?=e((string)$m['departure_at'])?>"><?=e((string)$m['departure_at'])?></time></span><span><?= (int)$m['people_count']?> نفر همراه‌جو</span></div><?php if($m['origin_latitude']!==null && $m['origin_longitude']!==null):?><div class="helper-route-actions"><a target="_blank" rel="noopener" href="https://nshn.ir/?destination=<?=rawurlencode($m['origin_latitude'].','.$m['origin_longitude'])?>">مسیریابی تا مبدأ / محل سوارشدن</a></div><?php endif;?><?php if($m['notes']):?><p><?=e($m['notes'])?></p><?php endif;?>
 <?php if($vehicles && $avatarPath!==''):?><form method="post" action="../actions/accompaniment.php" class="interest-form"><input type="hidden" name="_token" value="<?=e($csrf)?>"><input type="hidden" name="action" value="accept"><input type="hidden" name="movement_id" value="<?=(int)$m['id']?>"><label>خودروی مورد استفاده <select name="vehicle_id" required><?php foreach($vehicles as $v):?><option value="<?=(int)$v['id']?>"><?=e($v['manufacturer'].' '.$v['model'].' — '.$v['color'])?> (ظرفیت <?=(int)$v['seat_capacity']?>)</option><?php endforeach;?></select></label> <button type="submit" class="accept-request-button">پذیرش درخواست و شروع هماهنگی</button></form><?php elseif($vehicles):?><p class="avatar-required-inline"><a href="../profile/avatar.php">برای پذیرش درخواست، ابتدا عکس پروفایل را ثبت کن.</a></p><?php endif;?></article><?php endforeach;?>
 <?php if(!$movements):?><p class="empty-state">در حال حاضر حرکت باز و قابل همراهی وجود ندارد.</p><?php endif;?></div></section><?php
 $activeQ=$pdo->prepare("SELECT a.id agreement_id,a.status,a.requester_id,m.id movement_id,m.origin_label,m.destination_label,m.origin_latitude,m.origin_longitude,m.destination_latitude,m.destination_longitude,m.departure_at,r.request_code,u.first_name,u.last_name,u.avatar_path requester_avatar FROM accompaniment_agreements a JOIN accompaniment_movements m ON m.id=a.movement_id JOIN accompaniment_requests r ON r.id=m.request_id JOIN users u ON u.id=a.requester_id WHERE a.helper_id=? AND a.status IN ('agreed','in_progress') ORDER BY a.id DESC");
@@ -98,7 +108,7 @@ $activeQ->execute([$uid]);$activeAgreements=$activeQ->fetchAll();
 <section class="browse-section"><div class="section-heading"><h2>همراهی‌های تأییدشده</h2></div>
 <?php foreach($activeAgreements as $a):?>
 <article class="active-agreement" id="agreement-<?=(int)$a['agreement_id']?>"><?php if(!empty($a['requester_avatar'])):?><div class="agreement-person-photo"><img src="<?=e((string)$a['requester_avatar'])?>" alt="عکس همراه‌جو"></div><?php endif;?><strong><?=e($a['request_code'])?> — <?=e($a['first_name'].' '.$a['last_name'])?></strong>
-<p><?=e($a['origin_label'])?> ← <?=e($a['destination_label'])?> | <?=e($a['departure_at'])?></p>
+<p><?=e($a['origin_label'])?> ← <?=e($a['destination_label'])?> | <time class="departure-time" data-value="<time class="departure-time" data-value="<?=e((string)$a['departure_at'])?>"><?=e((string)$a['departure_at'])?></time>"><?=e((string)$a['departure_at'])?></time></p>
 <div class="helper-route-actions">
 <a target="_blank" rel="noopener" href="https://nshn.ir/?destination=<?=rawurlencode((string)$a['origin_latitude'].','.(string)$a['origin_longitude'])?>">مسیریابی تا همراه‌جو</a>
 <?php if($a['destination_latitude']!==null && $a['destination_longitude']!==null):?>
