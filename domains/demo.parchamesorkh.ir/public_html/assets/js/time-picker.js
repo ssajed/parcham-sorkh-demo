@@ -13,77 +13,48 @@ function buildPicker(input) {
     panel.className = 'clock-picker-panel';
     panel.hidden = true;
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'انتخاب ساعت ۲۴ ساعته');
+    panel.setAttribute('aria-label', 'انتخاب ساعت حرکت امروز');
 
-    const columns = document.createElement('div');
-    columns.className = 'clock-popup-columns';
-    const hourColumn = document.createElement('section');
-    const minuteColumn = document.createElement('section');
-    hourColumn.className = minuteColumn.className = 'clock-popup-column';
+    const title = document.createElement('strong');
+    title.textContent = 'ساعت‌های قابل انتخاب امروز';
+    const choices = document.createElement('div');
+    choices.className = 'clock-choice-grid evening-time-grid';
+    let selected = '18:00';
 
-    const hourTitle = document.createElement('strong');
-    hourTitle.textContent = 'ساعت';
-    const minuteTitle = document.createElement('strong');
-    minuteTitle.textContent = 'دقیقه';
-
-    const hours = document.createElement('div');
-    const minutes = document.createElement('div');
-    hours.className = 'clock-choice-grid clock-hour-grid';
-    minutes.className = 'clock-choice-grid clock-minute-grid';
-
-    let selectedHour = '08';
-    let selectedMinute = '00';
-
-    function makeChoice(value, type) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'clock-choice';
-        button.textContent = DateTime.toPersian(value);
-        button.dataset.value = value;
-        button.addEventListener('click', () => {
-            if (type === 'hour') selectedHour = value;
-            else selectedMinute = value;
-            renderSelection();
-        });
-        return button;
+    for (let hour = 18; hour <= 22; hour++) {
+        for (let minute = 0; minute < 60; minute += 10) {
+            if (hour === 22 && minute > 0) continue;
+            const value = String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'clock-choice';
+            button.dataset.value = value;
+            button.textContent = DateTime.toPersian(value);
+            button.addEventListener('click', () => {
+                selected = value;
+                render();
+            });
+            choices.appendChild(button);
+        }
     }
-    for (let n = 0; n < 24; n++) hours.appendChild(makeChoice(String(n).padStart(2, '0'), 'hour'));
-    for (let n = 0; n < 60; n++) minutes.appendChild(makeChoice(String(n).padStart(2, '0'), 'minute'));
-
-    hourColumn.append(hourTitle, hours);
-    minuteColumn.append(minuteTitle, minutes);
-    columns.append(hourColumn, minuteColumn);
-
-    const preview = document.createElement('div');
-    preview.className = 'clock-popup-preview';
-    const previewLabel = document.createElement('span');
-    previewLabel.textContent = 'ساعت انتخاب‌شده';
-    const previewValue = document.createElement('strong');
-    preview.append(previewLabel, previewValue);
 
     const footer = document.createElement('div');
     footer.className = 'clock-picker-footer';
     const hint = document.createElement('span');
-    hint.textContent = 'قالب ۲۴ ساعته';
+    hint.textContent = 'امروز · هر ۱۰ دقیقه';
     const confirm = document.createElement('button');
     confirm.type = 'button';
     confirm.textContent = 'تأیید ساعت';
     footer.append(hint, confirm);
-    panel.append(columns, preview, footer);
+    panel.append(title, choices, footer);
     wrap.appendChild(panel);
 
-    function renderSelection() {
-        hours.querySelectorAll('.clock-choice').forEach(button => {
-            const active = button.dataset.value === selectedHour;
+    function render() {
+        choices.querySelectorAll('.clock-choice').forEach(button => {
+            const active = button.dataset.value === selected;
             button.classList.toggle('selected', active);
             button.setAttribute('aria-pressed', String(active));
         });
-        minutes.querySelectorAll('.clock-choice').forEach(button => {
-            const active = button.dataset.value === selectedMinute;
-            button.classList.toggle('selected', active);
-            button.setAttribute('aria-pressed', String(active));
-        });
-        previewValue.textContent = DateTime.toPersian(selectedHour + ':' + selectedMinute);
     }
     function close() {
         panel.hidden = true;
@@ -91,24 +62,21 @@ function buildPicker(input) {
     }
     function open() {
         const current = DateTime.parseTime(hidden.value || input.value);
-        const [h, m] = (current || '08:00').split(':');
-        selectedHour = h;
-        selectedMinute = m;
-        renderSelection();
+        selected = current && /^(18|19|20|21|22):(00|10|20|30|40|50)$/.test(current) ? current : '18:00';
+        if (selected.startsWith('22:') && selected !== '22:00') selected = '22:00';
+        render();
         panel.hidden = false;
         trigger.setAttribute('aria-expanded', 'true');
     }
     function apply() {
-        const time = selectedHour + ':' + selectedMinute;
-        input.value = DateTime.toPersian(time);
-        hidden.value = time;
+        input.value = DateTime.toPersian(selected);
+        hidden.value = selected;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         close();
     }
-
     input.readOnly = true;
     input.setAttribute('aria-haspopup', 'dialog');
-    input.setAttribute('aria-label', 'ساعت حرکت؛ برای انتخاب، پنجره ساعت را باز کن');
+    input.setAttribute('aria-label', 'ساعت حرکت امروز؛ از ۱۸ تا ۲۲، هر ۱۰ دقیقه');
     input.addEventListener('click', open);
     input.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
