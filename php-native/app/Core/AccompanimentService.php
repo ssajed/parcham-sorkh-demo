@@ -41,10 +41,11 @@ final class AccompanimentService
                 throw new InvalidArgumentException('زمان حرکت باید بین ساعت ۱۸ تا ۲۲ و با فاصله‌های ۱۰ دقیقه‌ای انتخاب شود.');
             }
             $timezone = new DateTimeZone(date_default_timezone_get());
-            $today = new DateTimeImmutable('today', $timezone);
+            $now = $this->currentDateTime($timezone);
+            $today = $now->setTime(0, 0, 0);
             $departure = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $today->format('Y-m-d') . ' ' . $time, $timezone);
             $errors = DateTimeImmutable::getLastErrors();
-            if (!$departure || ($errors !== false && ($errors['warning_count'] || $errors['error_count'])) || $departure <= new DateTimeImmutable('+30 minutes', $timezone)) {
+            if (!$departure || ($errors !== false && ($errors['warning_count'] || $errors['error_count'])) || $departure <= $now->modify('+30 minutes')) {
                 throw new InvalidArgumentException('ساعت حرکت باید برای امروز و دست‌کم ۳۰ دقیقه بعد از زمان ثبت درخواست باشد.');
             }
             $expiry = $today->setTime(23, 59, 59);
@@ -119,6 +120,19 @@ final class AccompanimentService
             foreach ($normalized as $m) $insert->execute([$requestId,$m['direction'],$m['origin'],$m['destination'],$m['origin_lat'],$m['origin_lng'],$m['destination_lat'],$m['destination_lng'],$m['departure'],$m['people'],$m['desired_gender'],$m['expires']]);
             return $requestId;
         });
+    }
+
+    private function currentDateTime(DateTimeZone $timezone): DateTimeImmutable
+    {
+        $testNow = getenv('APP_TEST_NOW');
+        if ((app_env('APP_ENV', 'production') ?? 'production') === 'testing' && is_string($testNow) && trim($testNow) !== '') {
+            $fixed = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', trim($testNow), $timezone);
+            if ($fixed instanceof DateTimeImmutable) {
+                return $fixed;
+            }
+        }
+
+        return new DateTimeImmutable('now', $timezone);
     }
 
     public function expressInterest(int $helperId, int $movementId, int $vehicleId, string $message = ''): int
