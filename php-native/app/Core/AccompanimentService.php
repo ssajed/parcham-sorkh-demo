@@ -341,6 +341,7 @@ final class AccompanimentService
 
     public function start(int $helperId,int $agreementId): void
     {
+        $this->expireOverdue();
         $this->transition($helperId,$agreementId,'agreed','in_progress','started_at');
     }
     public function complete(int $helperId,int $agreementId): void
