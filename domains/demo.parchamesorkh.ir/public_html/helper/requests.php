@@ -139,7 +139,7 @@ $completedQ->execute([$uid]);$completedAgreements=$completedQ->fetchAll();
 <aside class="safety-note"><strong>یادآوری مهم</strong><p>با انتخاب «پذیرش درخواست»، توافق فوراً ثبت می‌شود و گفت‌وگوی خصوصی برای هماهنگی فعال خواهد شد. پرداخت اجباری ممنوع است.</p></aside></main></div><script type="application/json" id="app-notifications"><?=json_encode($bellNotifications,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT)?></script><script src="/assets/js/chat-live.js?v=20261202-live-chat-r1" defer></script><script src="/assets/js/app-shell.js?v=20261202-user-profile-r2" defer></script>
 <script src="/assets/js/fa-date-time.js"></script>
 <script>
-document.querySelectorAll('.departure-time').forEach(function(node){
+document.querySelectorAll('.departure-time, .jalali-date-time').forEach(function(node){
  const raw=node.dataset.value||'';
  const date=window.ParchamDateTime?.formatJalali(raw.slice(0,10));
  const time=window.ParchamDateTime?.formatTime(raw.slice(11,16));
