@@ -143,7 +143,7 @@ final class AccompanimentService
         return Database::transaction(function (PDO $pdo) use ($helperId,$movementId,$vehicleId,$message): int {
             $stmt=$pdo->prepare("SELECT m.*, r.requester_id FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id WHERE m.id=? FOR UPDATE");
             $stmt->execute([$movementId]); $m=$stmt->fetch();
-            if (!$m || $m['status']!=='open' || strtotime($m['expires_at'] ?? '1970-01-01') <= time()) throw new DomainException('این حرکت دیگر پذیرای اعلام آمادگی نیست.');
+            if (!$m || $m['status']!=='open' || strtotime($m['expires_at'] ?? '1970-01-01') <= time() || strtotime((string)$m['departure_at']) <= time()) throw new DomainException('این حرکت دیگر پذیرای اعلام آمادگی نیست.');
             if ((int)$m['requester_id']===$helperId) throw new DomainException('برای درخواست خودت نمی‌توانی اعلام آمادگی کنی.');
             $this->assertGenderCompatibility($pdo, $helperId, $m);
             $vehicle=$pdo->prepare("SELECT v.* FROM user_vehicles v JOIN driver_verifications d ON d.vehicle_id=v.id AND d.user_id=v.user_id WHERE v.id=? AND v.user_id=? AND v.is_active=1 AND d.status='approved' LIMIT 1");
@@ -172,7 +172,7 @@ final class AccompanimentService
         return Database::transaction(function(PDO $pdo) use($helperId,$movementId,$vehicleId): int {
             $q=$pdo->prepare("SELECT m.*,r.requester_id FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id WHERE m.id=? FOR UPDATE");
             $q->execute([$movementId]); $m=$q->fetch();
-            if(!$m || $m['status']!=='open' || strtotime((string)$m['expires_at'])<=time()) throw new DomainException('این درخواست دیگر باز نیست.');
+            if(!$m || $m['status']!=='open' || strtotime((string)$m['expires_at'])<=time() || strtotime((string)$m['departure_at'])<=time()) throw new DomainException('این درخواست دیگر باز نیست.');
             if((int)$m['requester_id']===$helperId) throw new DomainException('نمی‌توانی درخواست خودت را بپذیری.');
             $this->assertGenderCompatibility($pdo, $helperId, $m);
             $role=$pdo->prepare("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.role_key='helper'");
