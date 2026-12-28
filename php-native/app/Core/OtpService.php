@@ -21,6 +21,14 @@ final class OtpService
         }
 
         $pdo = Database::connection();
+
+        // Do not send a registration OTP to a mobile number that already owns an account.
+        $existingAccount = $pdo->prepare('SELECT id FROM users WHERE mobile = :mobile LIMIT 1');
+        $existingAccount->execute(['mobile' => $mobile]);
+        if ($existingAccount->fetchColumn() !== false) {
+            throw new DomainException('این شماره موبایل قبلاً در پرچم سرخ ثبت‌نام کرده است. وارد حساب خود شوید؛ اگر رمزتان را فراموش کرده‌اید، از گزینه «فراموشی رمز عبور» استفاده کنید.');
+        }
+
         $rateLimit = $pdo->prepare(
             "SELECT
                 SUM(created_at >= DATE_SUB(NOW(), INTERVAL " . self::WINDOW_MINUTES . " MINUTE)) AS recent_count,
