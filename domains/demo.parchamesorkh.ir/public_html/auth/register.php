@@ -47,6 +47,11 @@ if (Http::method() === 'POST') {
                 'type' => 'success',
                 'message' => 'کد تأیید ارسال شد. کد تا پنج دقیقه اعتبار دارد.',
             ];
+        } catch (DomainException $exception) {
+            $_SESSION['registration_flash'] = [
+                'type' => 'member_exists',
+                'message' => $exception->getMessage(),
+            ];
         } catch (InvalidArgumentException $exception) {
             $_SESSION['registration_flash'] = [
                 'type' => 'error',
@@ -222,7 +227,13 @@ $csrfToken = Csrf::token();
       </div>
 
       <?php if (is_array($flash) && isset($flash['message'])): ?>
-        <div class="alert <?= ($flash['type'] ?? '') === 'success' ? 'alert-success' : 'alert-error' ?>" role="status"><?= auth_e((string) $flash['message']) ?></div>
+        <div class="alert <?= ($flash['type'] ?? '') === 'success' ? 'alert-success' : 'alert-error' ?>" role="status">
+          <?= auth_e((string) $flash['message']) ?>
+          <?php if (($flash['type'] ?? '') === 'member_exists'): ?>
+            <p><a href="./login.php">ورود به حساب کاربری</a></p>
+            <p><a href="./forgot-password.php">فراموشی رمز عبور</a></p>
+          <?php endif; ?>
+        </div>
       <?php endif; ?>
 
       <?php if ($stage === 'mobile'): ?>
