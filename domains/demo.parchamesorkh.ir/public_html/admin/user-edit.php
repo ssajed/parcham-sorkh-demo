@@ -9,6 +9,14 @@ function user_edit_e(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function user_edit_normalize_digits(string $value): string
+{
+    return strtr($value, [
+        '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+        '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+    ]);
+}
+
 $pdo = Database::connection();
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 if (!$id || $id < 1) {
@@ -53,10 +61,10 @@ if (Http::method() === 'POST') {
     $model = Http::postString('model', 100);
     $modelYear = Http::postString('model_year', 4);
     $color = Http::postString('color', 50);
-    $plate1 = Http::postString('plate_part_1', 8);
-    $plate2 = Http::postString('plate_part_2', 4);
-    $plate3 = Http::postString('plate_part_3', 5);
-    $plateRegion = Http::postString('plate_region', 4);
+    $plate1 = user_edit_normalize_digits(Http::postString('plate_part_1', 8));
+    $plate2 = strtr(trim(Http::postString('plate_part_2', 4)), ['ي' => 'ی', 'ك' => 'ک']);
+    $plate3 = user_edit_normalize_digits(Http::postString('plate_part_3', 5));
+    $plateRegion = user_edit_normalize_digits(Http::postString('plate_region', 4));
     $seatCapacity = (int) Http::postString('seat_capacity', 2);
     $newAvatarPath = null;
     $oldAvatarPath = (string) ($user['avatar_path'] ?? '');
@@ -108,10 +116,12 @@ if (Http::method() === 'POST') {
             : ($manufacturer !== '' || $model !== '' || $modelYear !== '' || $color !== ''
                 || $plate1 !== '' || $plate2 !== '' || $plate3 !== '' || $plateRegion !== '');
 
-        if ($vehicleChanged && ($manufacturer === '' || $model === '' || $color === '' || !preg_match('/^\d{1,8}$/', $plate1)
-                || !preg_match('/^\d{1,4}$/', $plate2) || !preg_match('/^\d{1,5}$/', $plate3)
-                || !preg_match('/^\d{1,4}$/', $plateRegion) || $seatCapacity < 1 || $seatCapacity > 4
-                || !in_array($vehicleType, ['car', 'motorcycle'], true))) {
+        if ($vehicleChanged && ($manufacturer === '' || $model === '' || $color === ''
+                || !preg_match('/^\d{2}$/', $plate1)
+                || !preg_match('/^(?:الف|[ابپتثجددزژسشصطعفقکگلمنوهی])$/u', $plate2)
+                || !preg_match('/^\d{3}$/', $plate3)
+                || !preg_match('/^\d{2}$/', $plateRegion) || $seatCapacity < 1 || $seatCapacity > 4
+                || !in_array($vehicleType, ['car', 'motorcycle'], true))){
             throw new InvalidArgumentException('مشخصات خودرو یا پلاک کامل و معتبر نیست.');
         }
         if (in_array('helper', $roles, true) && !$hasExistingVehicle && !$vehicleChanged) {
