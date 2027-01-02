@@ -42,7 +42,8 @@
         <td><?= admin_e(trim((string)$trip['requester_first'].' '.(string)$trip['requester_last'])) ?><small><?= admin_e((string)$trip['requester_mobile']) ?></small></td>
         <td><?= $trip['helper_mobile'] ? admin_e(trim((string)$trip['helper_first'].' '.(string)$trip['helper_last'])) . '<small>' . admin_e((string)$trip['helper_mobile']) . '</small>' : 'هنوز پذیرفته نشده' ?></td>
         <td><?= admin_e($statusLabels[$trip['movement_status']] ?? (string)$trip['movement_status']) ?>
-          <?php if ($trip['agreement_status'] === 'cancelled'): ?><small>توافق لغو شده</small><?php endif; ?>
+          <?php if ($trip['cancelled_by_role']): ?><small>لغوکننده: <?= admin_e(['seeker'=>'همراه‌جو','helper'=>'همراه‌یار','system'=>'سامانه'][$trip['cancelled_by_role']] ?? 'نامشخص') ?></small><?php endif; ?>
+          <?php if ($trip['cancellation_reason']): ?><small><?= admin_e((string)$trip['cancellation_reason']) ?></small><?php endif; ?>
         </td>
         <td><?= admin_e($paymentStatus) ?><?php if ((float)$trip['received_amount'] > 0): ?><small><?= number_format((float)$trip['received_amount']) ?> تومان</small><?php endif; ?></td>
       </tr>
