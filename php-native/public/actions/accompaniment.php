@@ -40,6 +40,34 @@ try {
     $movements[]=['direction'=>$direction,'origin_label'=>$origin,'destination_label'=>$destination,'origin_lat'=>$originLat,'origin_lng'=>$originLng,'destination_lat'=>$destinationLat,'destination_lng'=>$destinationLng,'departure_date'=>$date,'departure_time'=>$time,'people_count'=>Http::postString($prefix.'_people',2),'desired_companion_gender'=>Http::postString('desired_companion_gender',10) ?: 'any'];
    }
    $id=$service->createRequest($userId,['movements'=>$movements,'notes'=>Http::postString('notes',500)]);
+   try {
+    $pdo = Database::connection();
+    $requestQuery = $pdo->prepare('SELECT request_code FROM accompaniment_requests WHERE id=? LIMIT 1');
+    $requestQuery->execute([$id]);
+    $requestCode = (string) ($requestQuery->fetchColumn() ?: ('#' . $id));
+    $movementQuery = $pdo->prepare('SELECT direction,origin_label,destination_label,departure_at FROM accompaniment_movements WHERE request_id=? ORDER BY id');
+    $movementQuery->execute([$id]);
+    $routeLines = [];
+    foreach ($movementQuery->fetchAll(PDO::FETCH_ASSOC) as $movement) {
+     $routeLines[] = (($movement['direction'] === 'back') ? 'برگشت: ' : 'رفت: ')
+      . $movement['origin_label'] . ' به ' . $movement['destination_label']
+      . ' | ' . $movement['departure_at'];
+    }
+    $message = "پرچم سرخ - سفر جدید ثبت شد\nکد درخواست: " . $requestCode . "\n" . implode("\n", $routeLines);
+    $recipients = array_values(array_unique(array_filter([
+     trim((string) app_env('SMS_ADMIN_MOBILE', '')),
+     '09143578072',
+    ], static fn(string $number): bool => MobileNumber::isValid(MobileNumber::normalize($number)))));
+    if ($recipients !== []) {
+     $gateway = SmsGatewayFactory::make();
+     foreach ($recipients as $recipient) {
+      try { $gateway->sendText(MobileNumber::normalize($recipient), $message); }
+      catch (Throwable $smsError) { error_log('[Paracham Sorkh] New trip SMS failed for an administrator: ' . $smsError->getMessage()); }
+     }
+    }
+   } catch (Throwable $smsError) {
+    error_log('[Paracham Sorkh] New trip SMS preparation failed: ' . $smsError->getMessage());
+   }
    $_SESSION['action_flash']=['message'=>'درخواست همراهی با موفقیت ثبت شد.','type'=>'success'];
    Http::redirect('/requests/index.php');
   case 'interest':
