@@ -392,6 +392,13 @@ $firstName = (string) ($pdo->query('SELECT first_name FROM users WHERE id = ' . 
                                                     <label><input type="radio" name="payment_choice" value="paid" required><span>مبلغ داوطلبانه پرداخت‌شده</span></label>
                                                     <label><input type="radio" name="payment_choice" value="not_paid" required><span>هزینه‌ای پرداخت نکردم</span></label>
                                                 </div>
+                                                <div class="voluntary-support-note" data-voluntary-support hidden>
+                                                    <strong>همراه گرامی 🌹</strong>
+                                                    <p>سامانه «پرچم سرخ» خدمتی رایگان، داوطلبانه و بشردوستانه است و هیچ هزینه‌ای برای ثبت یا انجام سفر از شما دریافت نمی‌شود.</p>
+                                                    <p>اگر تمایل دارید در ادامه فعالیت این مجموعه و خدمت‌رسانی به هم‌وطنان سهیم باشید، می‌توانید کمک مالی خود را کاملاً داوطلبانه به شماره کارت زیر واریز فرمایید:</p>
+                                                    <strong class="voluntary-card-number" dir="ltr">۶۲۸۰ ۲۳۱۵ ۷۷۷۵ ۷۷۷۵</strong>
+                                                    <small>از همراهی، اعتماد و مهربانی شما صمیمانه سپاسگزاریم. ❤️</small>
+                                                </div>
                                                 <div class="payment-amount-box" hidden>
                                                     <label>مبلغ پرداخت‌شده به تومان<input class="payment-amount" type="text" inputmode="numeric" name="amount" maxlength="10" autocomplete="off" placeholder="مثلاً ۵۰۰۰۰"></label>
                                                     <small class="payment-amount-words" aria-live="polite">مبلغ به حروف: —</small>
