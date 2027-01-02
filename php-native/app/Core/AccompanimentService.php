@@ -37,8 +37,8 @@ final class AccompanimentService
                 throw new InvalidArgumentException('ترجیح جنسیت همراه معتبر نیست.');
             }
             $time = trim((string) ($movement['departure_time'] ?? ''));
-            if (!preg_match('/^(?:(?:18|19|20|21):(00|10|20|30|40|50)|22:00)$/', $time)) {
-                throw new InvalidArgumentException('زمان حرکت باید بین ساعت ۱۸ تا ۲۲ و با فاصله‌های ۱۰ دقیقه‌ای انتخاب شود.');
+            if (!preg_match('/^(?:[01][0-9]|2[0-3]):(?:00|10|20|30|40|50)$/', $time)) {
+                throw new InvalidArgumentException('زمان حرکت باید در بازه ۲۴ ساعته و با فاصله‌های ۱۰ دقیقه‌ای انتخاب شود.');
             }
             $timezone = new DateTimeZone(date_default_timezone_get());
             $now = $this->currentDateTime($timezone);
