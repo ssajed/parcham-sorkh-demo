@@ -14,7 +14,7 @@ if ($to !== '') { $where[] = 'm.created_at <= ?'; $params[] = $to . ' 23:59:59';
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
 $sql = "SELECT m.id movement_id, r.request_code, m.direction, m.origin_label, m.destination_label,
-               m.departure_at, m.status movement_status, m.created_at request_created_at,
+               m.departure_at, m.status movement_status, m.cancelled_by_role, m.cancellation_reason, m.created_at request_created_at,
                requester.first_name requester_first, requester.last_name requester_last, requester.mobile requester_mobile,
                helper.first_name helper_first, helper.last_name helper_last, helper.mobile helper_mobile,
                a.id agreement_id, a.status agreement_status, a.agreed_at, a.started_at, a.completed_at, a.cancelled_at,
