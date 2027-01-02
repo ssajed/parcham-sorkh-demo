@@ -37,8 +37,8 @@ final class AccompanimentService
                 throw new InvalidArgumentException('ترجیح جنسیت همراه معتبر نیست.');
             }
             $time = trim((string) ($movement['departure_time'] ?? ''));
-            if (!preg_match('/^(?:(?:18|19|20|21):(00|10|20|30|40|50)|22:00)$/', $time)) {
-                throw new InvalidArgumentException('زمان حرکت باید بین ساعت ۱۸ تا ۲۲ و با فاصله‌های ۱۰ دقیقه‌ای انتخاب شود.');
+            if (!preg_match('/^(?:[01][0-9]|2[0-3]):(?:00|10|20|30|40|50)$/', $time)) {
+                throw new InvalidArgumentException('زمان حرکت باید در بازه ۲۴ ساعته و با فاصله‌های ۱۰ دقیقه‌ای انتخاب شود.');
             }
             $timezone = new DateTimeZone(date_default_timezone_get());
             $now = $this->currentDateTime($timezone);
@@ -277,7 +277,7 @@ final class AccompanimentService
                     $pdo->prepare("UPDATE accompaniment_agreements SET status='cancelled',cancelled_at=NOW(),updated_at=NOW() WHERE id=?")->execute([(int) $agreement['id']]);
                 }
                 $pdo->prepare("UPDATE movement_interests SET status='withdrawn',updated_at=NOW() WHERE movement_id=? AND status IN ('pending','accepted')")->execute([$movementId]);
-                $pdo->prepare("UPDATE accompaniment_movements SET status='cancelled',updated_at=NOW() WHERE id=?")->execute([$movementId]);
+                $pdo->prepare("UPDATE accompaniment_movements SET status='cancelled',cancelled_by_role='seeker',cancellation_reason='لغو توسط همراه‌جو',updated_at=NOW() WHERE id=?")->execute([$movementId]);
                 foreach (array_unique($helperIds) as $helperId) {
                     $notify->execute([$helperId,'request_cancelled','درخواست همراهی لغو شد','همراه‌جو درخواست همراهی را لغو کرده است.','movement',$movementId]);
                 }
@@ -297,7 +297,7 @@ final class AccompanimentService
             if (!$agreement || (int) $agreement['helper_id'] !== $helperId) throw new DomainException('توافق موردنظر پیدا نشد.');
             if (!in_array($agreement['status'], ['agreed','in_progress'], true)) throw new DomainException('این توافق دیگر قابل لغو نیست.');
             $pdo->prepare("UPDATE accompaniment_agreements SET status='cancelled',cancelled_at=NOW(),updated_at=NOW() WHERE id=?")->execute([$agreementId]);
-            $pdo->prepare("UPDATE accompaniment_movements SET status='cancelled',updated_at=NOW() WHERE id=?")->execute([(int) $agreement['movement_id']]);
+            $pdo->prepare("UPDATE accompaniment_movements SET status='cancelled',cancelled_by_role='helper',cancellation_reason='لغو توافق توسط همراه‌یار',updated_at=NOW() WHERE id=?")->execute([(int) $agreement['movement_id']]);
             $requestIdQuery=$pdo->prepare('SELECT request_id FROM accompaniment_movements WHERE id=?'); $requestIdQuery->execute([(int)$agreement['movement_id']]);
             $this->closeRequestIfFinished($pdo, (int)$requestIdQuery->fetchColumn());
             $pdo->prepare("UPDATE movement_interests SET status='withdrawn',updated_at=NOW() WHERE id=? AND status='accepted'")->execute([(int) $agreement['interest_id']]);
@@ -319,7 +319,7 @@ final class AccompanimentService
             $open = $pdo->query("SELECT m.id,m.request_id,r.requester_id FROM accompaniment_movements m JOIN accompaniment_requests r ON r.id=m.request_id WHERE m.status='open' AND m.expires_at IS NOT NULL AND m.expires_at<=NOW() FOR UPDATE");
             foreach ($open->fetchAll(PDO::FETCH_ASSOC) as $movement) {
                 $movementId = (int) $movement['id'];
-                $pdo->prepare("UPDATE accompaniment_movements SET status='expired',updated_at=NOW() WHERE id=? AND status='open'")->execute([$movementId]);
+                $pdo->prepare("UPDATE accompaniment_movements SET status='expired',cancelled_by_role='system',cancellation_reason='پایان مهلت پذیرش در ساعت ۲۴',updated_at=NOW() WHERE id=? AND status='open'")->execute([$movementId]);
                 $pdo->prepare("UPDATE movement_interests SET status='expired',updated_at=NOW() WHERE movement_id=? AND status IN ('pending','accepted')")->execute([$movementId]);
                 $notify->execute([(int)$movement['requester_id'],'request_expired','مهلت درخواست به پایان رسید','درخواست همراهی تا ساعت ۲۴ توسط همراه‌یار پذیرفته نشد و به‌صورت خودکار لغو شد.','movement',$movementId]);
                 $this->closeRequestIfFinished($pdo, (int) $movement['request_id']);
@@ -332,7 +332,7 @@ final class AccompanimentService
                 $requesterId = (int) $agreement['requester_id'];
                 $movementId = (int) $agreement['movement_id'];
                 $pdo->prepare("UPDATE accompaniment_agreements SET status='cancelled',cancelled_at=NOW(),updated_at=NOW() WHERE id=? AND status='agreed'")->execute([$agreementId]);
-                $pdo->prepare("UPDATE accompaniment_movements SET status='cancelled',updated_at=NOW() WHERE id=? AND status='agreed'")->execute([$movementId]);
+                $pdo->prepare("UPDATE accompaniment_movements SET status='cancelled',cancelled_by_role='system',cancellation_reason='عدم تأیید سوارشدن توسط همراه‌یار تا ۳۰ دقیقه پس از زمان حرکت',updated_at=NOW() WHERE id=? AND status='agreed'")->execute([$movementId]);
                 $pdo->prepare("UPDATE movement_interests SET status='expired',updated_at=NOW() WHERE id=(SELECT interest_id FROM accompaniment_agreements WHERE id=?) AND status='accepted'")->execute([$agreementId]);
                 $pdo->prepare('INSERT IGNORE INTO helper_no_show_strikes(agreement_id,helper_id,created_at) VALUES(?,?,NOW())')->execute([$agreementId,$helperId]);
                 $strikeQuery = $pdo->prepare('SELECT COUNT(*) FROM helper_no_show_strikes WHERE helper_id=?');
@@ -489,7 +489,7 @@ final class AccompanimentService
     public function expireUnanswered(): int
     {
         return Database::transaction(function(PDO $pdo):int{
-            $stmt=$pdo->prepare("UPDATE accompaniment_movements SET status='expired',updated_at=NOW() WHERE status='open' AND expires_at IS NOT NULL AND expires_at<=NOW()");
+            $stmt=$pdo->prepare("UPDATE accompaniment_movements SET status='expired',cancelled_by_role='system',cancellation_reason='پایان مهلت پذیرش در ساعت ۲۴',updated_at=NOW() WHERE status='open' AND expires_at IS NOT NULL AND expires_at<=NOW()");
             $stmt->execute();
             $pdo->exec("UPDATE accompaniment_requests r
                 SET closed_at=COALESCE(closed_at,NOW()),updated_at=NOW()

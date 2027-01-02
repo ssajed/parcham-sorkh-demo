@@ -12,7 +12,7 @@ $pageTitle = isset($pageTitle) ? (string) $pageTitle : 'مدیریت سامان�
 $currentPage = isset($currentPage) ? (string) $currentPage : '';
 $adminName = isset($adminName) ? (string) $adminName : 'مدیر سامانه';
 $contentFile = isset($contentFile) && is_string($contentFile) ? basename($contentFile) : 'dashboard.php';
-$allowedContentFiles = ['dashboard.php', 'reviews-content.php', 'users-content.php', 'user-edit-content.php'];
+$allowedContentFiles = ['dashboard.php', 'reviews-content.php', 'users-content.php', 'user-edit-content.php', 'trips-content.php'];
 if (!in_array($contentFile, $allowedContentFiles, true)) {
     http_response_code(500);
     exit('صفحه مدیریت معتبر نیست.');
@@ -23,6 +23,7 @@ $navigation = [
     ['key' => 'dashboard', 'label' => 'داشبورد', 'href' => '/admin/', 'icon' => '⌂'],
     ['key' => 'reviews', 'label' => 'بررسی حساب‌ها و خودروها', 'href' => '/admin/reviews.php', 'icon' => '✓'],
     ['key' => 'users', 'label' => 'مدیریت کاربران', 'href' => '/admin/users.php', 'icon' => '♙'],
+    ['key' => 'trips', 'label' => 'گزارش سفرها و مالی', 'href' => '/admin/trips.php', 'icon' => '▤'],
 ];
 ?>
 <!doctype html>

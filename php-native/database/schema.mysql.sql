@@ -133,6 +133,8 @@ CREATE TABLE IF NOT EXISTS accompaniment_movements (
     departure_at DATETIME NOT NULL,
     people_count TINYINT UNSIGNED NOT NULL,
     status ENUM('open','awaiting_confirmation','agreed','in_progress','completed','cancelled','expired') NOT NULL DEFAULT 'open',
+    cancelled_by_role ENUM('seeker','helper','system') NULL,
+    cancellation_reason VARCHAR(255) NULL,
     expires_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

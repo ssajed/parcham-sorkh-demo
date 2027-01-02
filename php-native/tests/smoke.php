@@ -36,6 +36,11 @@ final class SmokeTestSmsGateway implements SmsGateway
     {
         // Pattern delivery is intentionally a no-op in isolated smoke tests.
     }
+
+    public function sendText(string $mobile, string $message): void
+    {
+        // Text delivery is intentionally a no-op in isolated smoke tests.
+    }
 }
 
 $GLOBALS['smoke_provider_code'] = '۱۲۳۴۵۶';

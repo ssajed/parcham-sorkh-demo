@@ -14,6 +14,9 @@ interface SmsGateway
      * @param list<string> $variables
      */
     public function sendPattern(string $mobile, int $bodyId, array $variables): void;
+
+    /** Send a plain transactional notification through the configured provider line. */
+    public function sendText(string $mobile, string $message): void;
 }
 
 final class DevelopmentSmsGateway implements SmsGateway
@@ -43,6 +46,14 @@ final class DevelopmentSmsGateway implements SmsGateway
             count($variables)
         ));
     }
+
+    public function sendText(string $mobile, string $message): void
+    {
+        if (app_env('APP_ENV', 'production') === 'production') {
+            throw new RuntimeException('Development SMS gateway is disabled in production.');
+        }
+        error_log(sprintf('[Paracham Sorkh DEV SMS TEXT] recipient=%s chars=%d', preg_replace('/(?<=.{3}).(?=.{2})/', '*', $mobile) ?? 'hidden', mb_strlen($message)));
+    }
 }
 
 final class MelipayamakSmsGateway implements SmsGateway
@@ -67,6 +78,54 @@ final class MelipayamakSmsGateway implements SmsGateway
         }
 
         return $code;
+    }
+
+    public function sendText(string $mobile, string $message): void
+    {
+        $username = trim((string) app_env('SMS_USERNAME', ''));
+        $apiKey = trim((string) app_env('SMS_API_KEY', ''));
+        $sender = trim((string) app_env('SMS_SENDER', ''));
+        if ($username === '' || $apiKey === '' || $sender === '') {
+            throw new RuntimeException('Melipayamak text SMS credentials or sender line are not configured.');
+        }
+        if (!MobileNumber::isValid($mobile) || trim($message) === '' || mb_strlen($message) > 1000) {
+            throw new InvalidArgumentException('Text SMS recipient or message is invalid.');
+        }
+        if (!function_exists('curl_init')) {
+            throw new RuntimeException('The PHP cURL extension is required for Melipayamak text SMS.');
+        }
+        $endpoint = 'https://rest.payamak-panel.com/api/SendSMS/SendSMS';
+        $handle = curl_init($endpoint);
+        if ($handle === false) throw new RuntimeException('Could not initialize the Melipayamak connection.');
+        curl_setopt_array($handle, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query([
+                'username' => $username,
+                'password' => $apiKey,
+                'to' => $mobile,
+                'from' => $sender,
+                'text' => $message,
+                'isFlash' => 'false',
+            ]),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded; charset=utf-8'],
+        ]);
+        $response = curl_exec($handle);
+        $curlError = curl_error($handle);
+        $httpStatus = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);
+        curl_close($handle);
+        if ($response === false) throw new RuntimeException('Melipayamak text SMS request failed: ' . ($curlError !== '' ? $curlError : 'unknown cURL error'));
+        if ($httpStatus < 200 || $httpStatus >= 300) throw new RuntimeException('Melipayamak returned HTTP status ' . $httpStatus . '.');
+        $result = json_decode((string) $response, true);
+        $retStatus = is_array($result) ? (int) ($result['RetStatus'] ?? 0) : 0;
+        $value = is_array($result) ? trim((string) ($result['Value'] ?? '')) : trim((string) $response);
+        if ($retStatus !== 1 && preg_match('/^[0-9]{16,}$/', $value) !== 1) {
+            throw new RuntimeException('Melipayamak rejected the text SMS.');
+        }
     }
 
     public function sendPattern(string $mobile, int $bodyId, array $variables): void

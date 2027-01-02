@@ -48,7 +48,7 @@ function buildPicker(input) {
         return button;
     }
     for (let n = 0; n < 24; n++) hours.appendChild(makeChoice(String(n).padStart(2, '0'), 'hour'));
-    for (let n = 0; n < 60; n++) minutes.appendChild(makeChoice(String(n).padStart(2, '0'), 'minute'));
+    for (let n = 0; n < 60; n += 10) minutes.appendChild(makeChoice(String(n).padStart(2, '0'), 'minute'));
 
     hourColumn.append(hourTitle, hours);
     minuteColumn.append(minuteTitle, minutes);
