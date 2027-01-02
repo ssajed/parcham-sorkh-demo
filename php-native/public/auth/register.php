@@ -199,8 +199,8 @@ $csrfToken = Csrf::token();
       <div class="success-mark">✓</div>
       <span class="section-kicker">ثبت‌نام انجام شد</span>
       <h2 id="form-title">به پرچم سرخ خوش آمدی.</h2>
-      <p class="success-copy">حساب تو با وضعیت «در انتظار بررسی» ساخته شد. برای تکمیل بررسی، مدارک لازم را در گفت‌وگوی خصوصی مدیریت در بله ارسال کن. پس از بررسی و تأیید مدیریت، دسترسی امکانات حساب فعال می‌شود.</p>
-      <div class="alert alert-success" role="note"><strong>ارسال مدارک در بله</strong><p><?= in_array('seeker', $successRoles, true) ? 'همراه‌جو: تصویر کارت ملی را ارسال کن.' : '' ?> <?= in_array('helper', $successRoles, true) ? 'همراه‌یار: تصویر کارت ملی و مدارک خودرو را ارسال کن.' : '' ?></p><a href="https://ble.ir/alimohammadiasl62" target="_blank" rel="noopener">گفت‌وگوی خصوصی با مدیریت در بله ←</a></div>
+      <p class="success-copy">حساب تو با وضعیت «در انتظار بررسی» ساخته شد. پس از بررسی و تأیید مدیریت، دسترسی امکانات حساب فعال می‌شود.</p>
+      <div class="alert alert-success" role="note"><strong>ارسال مدارک در بله</strong><p><?= in_array('seeker', $successRoles, true) ? 'همراه‌جو: تصویر کارت ملی را ارسال کن.' : '' ?> <?= in_array('helper', $successRoles, true) ? 'همراه‌یار گرامی: لطفاً تصاویر مدارک شناسایی و مدارک خودرو را برای تکمیل فرایند تأیید حساب، از طریق پیام‌رسان بله به شماره ۰۹۱۴۷۴۸۶۲۳۶ ارسال کن.' : '' ?></p><a href="https://web.bale.ai/chat?uid=1814841" target="_blank" rel="noopener">ارسال مدارک به مدیریت در بله ←</a></div>
       <a class="submit-button link-button" href="../index.php">بازگشت به صفحه اصلی</a>
     <?php else: ?>
       <div class="card-heading">
