@@ -23,8 +23,8 @@
 </section>
 <section class="panel">
   <div class="panel-heading"><h2>سوابق حرکت‌ها</h2><span><?= number_format(count($tripRows)) ?> مورد (حداکثر ۵۰۰ مورد اخیر)</span></div>
-  <div class="table-wrap">
-  <table class="admin-table">
+  <div class="admin-table-wrap">
+  <table class="admin-data-table">
     <thead><tr><th>کد / زمان ثبت</th><th>مسیر / زمان حرکت</th><th>همراه‌جو</th><th>همراه‌یار</th><th>وضعیت حرکت</th><th>وضعیت پرداخت</th></tr></thead>
     <tbody>
     <?php foreach ($tripRows as $trip): ?>
